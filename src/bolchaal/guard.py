@@ -7,7 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from tracker.pc import Gpu
+from training_tracker import Gpu
 
 
 class Trouble(Exception):

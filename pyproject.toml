@@ -9,7 +9,10 @@ description = "Fine-tunes a small language model to turn Hinglish commands into 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-dependencies = []  # downloading, checking data and the tests need only Python itself
+# The window and the GPU readings, from a fixed version of its own repo. It needs only Python too.
+dependencies = [
+    "training-tracker @ git+https://github.com/Anshuman-Singh-14/training-tracker@v0.1.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest==9.0.2", "ruff==0.15.0"]

@@ -134,8 +134,8 @@ def try_it(options) -> None:
 
 
 def show_window(_) -> None:
-    """The generic tracker, with settings made for bolchaal. Yours are kept in personal/."""
-    from tracker.app import run
+    """Opens training-tracker with settings made for bolchaal. Yours are kept in personal/."""
+    from training_tracker import run
 
     mine = ROOT / "personal" / "tracker.json"
     if not mine.exists():
