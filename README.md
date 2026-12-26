@@ -61,7 +61,10 @@ clean-up action costs 5 times as much as another mistake.
 
 **Add an action:** add a line in `src/bolchaal/actions.py`, then sentences in the three seed files.
 
-**Progress:** the trainer publishes its progress in `runs\current\`, see [docs/STATUS.md](docs/STATUS.md).
+**Watch it:** `.\bolchaal window` in a second PowerShell shows the GPU, memory and temperature, and graphs
+of the training. It works with other projects too: see [docs/TRACKER.md](docs/TRACKER.md).
+
+**Progress files:** the trainer publishes its progress in `runs\current\`, see [docs/STATUS.md](docs/STATUS.md).
 
 **Private commands** belong in `personal\`, which git ignores: `.\bolchaal try personal\mine.txt`
 

@@ -7,6 +7,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from tracker.pc import Gpu
+
 
 class Trouble(Exception):
     """Something the person has to fix. The message is simple and safe to show."""
@@ -31,7 +33,16 @@ def gpu(field: str) -> str | None:
     return done.stdout.strip().splitlines()[0] if done.returncode == 0 and done.stdout else None
 
 
+_card: Gpu | None = None
+
+
 def temperature() -> int | None:
+    """Asks the driver directly. Starting nvidia-smi would hold up training for 0.1 seconds."""
+    global _card
+    _card = _card or Gpu()
+    direct = _card.temperature()
+    if direct is not None:
+        return round(direct)
     try:
         return round(float(gpu("temperature.gpu") or ""))  # some drivers say 41, some 41.19
     except ValueError:

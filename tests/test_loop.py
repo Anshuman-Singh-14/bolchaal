@@ -161,8 +161,12 @@ def test_waits_while_the_gpu_is_hot():
 
 @pytest.mark.parametrize("said, read", [("41", 41), ("41.19", 41), ("[N/A]", None), (None, None)])
 def test_reads_every_way_a_driver_writes_the_temperature(monkeypatch, said, read):
+    direct = types.SimpleNamespace(temperature=lambda: None)
+    monkeypatch.setattr(guard, "_card", direct)
     monkeypatch.setattr(guard, "gpu", lambda _: said)
     assert guard.temperature() == read
+    direct.temperature = lambda: 64.7
+    assert guard.temperature() == 65
 
 
 def test_the_report_fits_on_a_page():

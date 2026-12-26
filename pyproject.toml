@@ -31,7 +31,7 @@ bolchaal = "bolchaal.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bolchaal = ["release.json"]
+bolchaal = ["release.json", "tracker.json"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu132" }

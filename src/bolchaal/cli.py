@@ -133,6 +133,17 @@ def try_it(options) -> None:
         print(f"{line}\n    = {shown}" if options.file else f"  = {shown}")
 
 
+def show_window(_) -> None:
+    """The generic tracker, with settings made for bolchaal. Yours are kept in personal/."""
+    from tracker.app import run
+
+    mine = ROOT / "personal" / "tracker.json"
+    if not mine.exists():
+        mine.parent.mkdir(exist_ok=True)
+        shutil.copyfile(Path(__file__).with_name("tracker.json"), mine)
+    run(mine)
+
+
 def _size(path: Path) -> int:
     if path.is_file():
         return path.stat().st_size
@@ -218,6 +229,7 @@ def main() -> int:
     command = add("try", try_it, "type sentences and see the actions")
     command.add_argument("file", nargs="?", help="or read them from a text file")
     command.add_argument("--practice", action="store_true")
+    add("window", show_window, "show progress graphs and how busy the PC is")
     add("clean", clean, "delete temporary and practice files")
     add("upload", upload, "publish the finished model on Hugging Face (asks first)")
     add("download", download, "download the published model")
