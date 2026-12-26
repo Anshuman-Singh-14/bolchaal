@@ -1,0 +1,269 @@
+# Validation commands: they guide the tweaking and are never trained on.
+# No slots here: every line is one finished command.
+
+[shutdown]
+yaar laptop off kar de, sone ja raha hu
+chalo bhai aaj ke liye bas, computer ko aaram do band karke
+system ko power off kardo
+could you switch my laptop off
+sab save ho gaya hai ab shutdown maar de
+kaam nipat gaya to pc bnd krde
+machine ko shut down kar dijiye please
+
+[shutdown when=15 min baad]
+15 min baad khud se laptop band ho jaye
+[shutdown when=raat 1 baje]
+movie khatam hote hote raat 1 baje pc off kar dena
+[shutdown when=in 20 minutes]
+kill the power on this pc in 20 minutes
+[shutdown when=ek ghante baad]
+render ho raha hai, ek ghante baad system shut kar dena
+
+[restart]
+laptop ajeeb chal raha hai, reboot kar de na
+windows ko ek restart de do
+give the pc a fresh restart
+[restart when=raat 3 baje]
+raat 3 baje updates ke liye machine restart ho jaye
+
+[sleep]
+laptop ko thoda aaram karne do, sleep pe rakh do
+chai pine ja raha hu pc ko sleep kr de
+send this laptop to sleep
+[sleep when=30 min baad]
+30 min baad machine ko sula dena
+
+[cancel_power]
+arre ruk, woh jo band hone ka laga tha usko cancel maar
+ab restart nahi chahiye, schedule hata de
+actually call off that shutdown
+system band hone se roko, plan badal gaya
+
+[volume_up]
+aawaaz sunayi nahi pad rahi thoda upar karo
+crank up the sound
+speaker ki awaj tez kr do
+[volume_up amount=15]
+awaaz ko 15 upar kar do
+[volume_down]
+itna shor kyu hai, sound kam kar na
+turn it down a bit, the volume is too much
+awaj halki kr de thodi
+[volume_down amount=20%]
+sound ko 20% down karo
+[volume_set level=35]
+awaaz bas 35 pe chhod do
+[volume_set level=75%]
+put the volume at 75%
+[volume_mute]
+bilkul silent kar de system ko
+papa aa rahe hai sound mute maar
+no sound please, mute the laptop
+
+[brightness_up]
+screen pe kuch saaf nahi dikhta roshni badhao
+display ko aur chamka do
+[brightness_up amount=25%]
+display ki brightness 25% upar karo
+[brightness_down]
+andhere mein screen chubhti hai, dheemi kar do
+make the display dimmer please
+brightnes thodi kam krdo
+[brightness_down amount=30]
+light 30 kam kar screen ki
+[brightness_set level=55]
+display brightness 55 rakh do
+[brightness_set level=20%]
+screen ko 20% brightness pe laao
+
+[wifi_on]
+internet chahiye, wifi chala de
+get me online, wifi on
+[wifi_off]
+distraction ho raha, internet off kar do
+wifi ka kanekshan kaat de
+[bluetooth_on]
+headphones jodne hain bluetooth khol do
+switch bluetooth on
+[bluetooth_off]
+bluetooth ab nahi chahiye, off kar
+speaker disconnect karke bluetooth band kar do
+[hotspot_on]
+dost ko net chahiye mera hotspot chala de
+share my internet through hotspot
+[hotspot_off]
+hotspot ab band kr dijiye, data khatam ho raha
+kill the hotspot
+
+[open_app app=chrome]
+browser mein kaam hai, chrome open kar dena
+[open_app app=vs code]
+coding karni hai vs code khol
+[open_app app=whatsapp]
+whatsapp dekhna hai zara kholna
+[open_app app=audacity]
+fire up audacity
+[open_app app=calculator]
+hisaab karna hai calculator nikalo
+[open_app app=slack]
+slack ko chalu kariye
+[open_app app=davinci resolve]
+video edit karni hai to davinci resolve khol do
+
+[close_app app=chrome]
+chrome ko hatao yaar bahut memory le raha
+[close_app app=slack]
+slack ko band kar dijiye
+[close_app app=discord]
+discord se nikal jao, close kar do
+[close_app app=audacity]
+shut audacity
+[close_app app=spotify]
+spotify app ko poora band kar de
+[close_app app=steam]
+steam ki zaroorat nahi, close maar
+
+[close_app app=teams ; open_app app=slack]
+teams ko band karo uski jagah slack kholo
+[open_app app=chrome ; open_app app=notion]
+padhne baithna hai to chrome aur notion dono chala de
+[close_app app=zoom ; music_play]
+zoom band karke gaana baja do
+
+[close_all_except apps=vs code]
+vs code ko mat chhedna, baaki saari apps band
+[close_all_except apps=chrome, spotify]
+bas chrome aur spotify chalne do, bachi hui saari apps band kar
+[close_all_except apps=zoom]
+shut every app but zoom
+[close_all_except apps=word, chrome]
+word chrome ke bina baaki sab hata do
+
+[start_mode mode=padhai]
+chalo padhai wala mode shuru karte hain
+[start_mode mode=gaming]
+game khelna hai gaming mode laga de
+[start_mode mode=hostel]
+hostel pahunch gaya, hostel mode kar do
+[start_mode mode=cricket]
+cricket mode chala do bhai
+[start_mode mode=deep work]
+put me in deep work mode
+
+[find_file description=insurance ki pdf]
+insurance ki pdf pata nahi kahan gayi, dhundhna
+[find_file description=manali wali photos]
+manali wali photos nikal ke dikha
+[find_file description=signed contract]
+I need the signed contract, find it
+[find_file description=thesis ka last draft]
+thesis ka last draft khoj do
+[find_file description=compiler design ke notes]
+yaar compiler design ke notes kaha pade hai
+
+[resize_images files=certificates ki photos]
+certificates ki photos ka size ghata do upload nahi ho rahi
+[resize_images files=images size=300 kb]
+form ke liye images 300 kb ki kar do
+[resize_images files=pictures size=1280x720]
+shrink the pictures to 1280x720
+[convert_images files=logo format=webp]
+logo ko webp format mein change karna
+[convert_images files=scans format=jpg]
+turn the scans into jpg
+[zip_files files=assignment aur readme]
+assignment aur readme ko zip bana ke rakh
+[zip_files files=semester ke notes]
+semester ke notes ek zip file mein pack karo
+[resize_images files=images ; zip_files]
+images thodi halki krke unka zip pack taiyar kr de
+[resize_images files=screenshots size=40% ; zip_files]
+screenshots 40% kar do uske baad zip file bana dena
+[convert_images files=photos format=png ; zip_files]
+photos png karke unka zip bhejne layak bana do
+
+[clean_folder folder=downloads]
+downloads mein kitna kachra jama hai yaar, safai kar
+[clean_folder folder=desktop]
+desktop ka haal bura hai saaf kar dijiye
+[clean_folder folder=old projects]
+get rid of the junk in old projects
+
+[set_timer duration=12 min]
+chai chadhayi hai, 12 min mein bata dena timer se
+[set_timer duration=40 minutes]
+give me a 40 minutes countdown
+[set_timer duration=sawa ghante]
+sawa ghante ka timer chalu karna
+
+[set_reminder text=bhai ko airport se lene when=sham 5 baje]
+sham 5 baje bhai ko airport se lene ka yaad kara dena
+[set_reminder text=passport renew karna]
+passport renew karna hai, reminder daal do
+[set_reminder text=water the plants when=at 6 pm]
+nudge me at 6 pm to water the plants
+[set_reminder text=library ki book lautane when=kal dopahar 2 baje]
+library ki book lautane ka kal dopahar 2 baje reminder rakhna
+
+[music_play]
+sannata hai yaar kuch music laga
+[music_play what=shreya ghoshal]
+shreya ghoshal ka kuch laga do
+[music_play what=soft jazz]
+some soft jazz would be nice, play it
+[music_play what=nusrat ki qawwali]
+nusrat ki qawwali baja de
+[music_pause]
+gaana thodi der rok ke rakho
+chup karao is gaane ko, pause
+phone aaya hai music rok
+[music_next]
+isse accha koi aur gaana, skip maar
+agle track pe chalo
+[music_previous]
+abhi jo pehle baja tha wahi gaana wapas
+one song back please
+
+[undo]
+oho galat ho gaya, undo maar de
+abhi jo badla wo wapas le
+take that back, undo it
+
+[wifi_off ; start_mode mode=padhai]
+padhai mode laga ke rakh, pehle wifi band kar
+[volume_set level=20 ; brightness_set level=30]
+volume 20 aur brightness 30 kar do
+[music_pause ; close_app app=chrome ; sleep]
+gaana roko chrome band karo phir pc sula do
+
+[clarify]
+usko khol dena zara
+arre band kar na ise
+wo cheez chalu kar
+make it less
+ek timer chahiye
+kuch dhundna hai mujhe
+badal do isko
+switch it on
+reminder set karna hai
+kam karo na yaar
+
+[none]
+abhi system ko band mat kar dena
+chrome ko band mat karo tab khule hain
+please do not restart anything
+kitne baje hain abhi
+bhai tu kaisa hai
+mera wifi slow kyu chalta hai
+fridge band kar dena
+kal pc band karke bhool gaya tha
+swiggy se biryani manga do
+mujhe ek kahani sunao
+ye gaana kisne gaya hai
+downloads folder kya hota hai
+subah se bijli nahi hai
+geyser on kar do
+you are funny
+kya spotify free hai
+ladki ne phone band kar diya
+desktop saaf mat karna abhi

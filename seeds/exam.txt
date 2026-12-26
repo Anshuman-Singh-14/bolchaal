@@ -1,0 +1,201 @@
+# The locked exam. Used only for the starting score and the final score.
+# This file is public: no real names or private details.
+
+[shutdown]
+aankhein thak gayi, ab is laptop ko chain se band kar
+bijli bachani hai to computer switch off kr do na
+that's all for today, shut this thing down, the pc I mean
+sir ghar jaane ka time ho gaya system bund kar dijiye
+lptop bnd krdo yr
+[shutdown when=paune 12 baje]
+paune 12 baje tak game khelunga phir pc apne aap off ho jaye
+[shutdown when=35 min mein]
+backup lagbhag ho gaya, 35 min mein laptop shut kar dena
+[shutdown when=after an hour and a half]
+let the computer power itself off after an hour and a half
+[restart]
+sab kuch atka pada hai, computer ko naye sire se chalu kar
+driver dala hai abhi, ek reboot chahiye laptop ko
+[restart when=lunch ke baad]
+lunch ke baad system ko reboot pe laga dena
+[sleep]
+bahar ja raha hu 10 min, screen off karke laptop ko neend mein bhej do
+don't turn it off, just let the pc sleep
+[sleep when=episode ke baad 1:30 baje]
+episode ke baad 1:30 baje laptop ko sula diyo
+[cancel_power]
+ruko ruko, pc ko band hone mat do jo timer chal raha hai uska
+maine jo raat wala shutdown bola tha wo ab rehne do
+forget the restart I scheduled
+
+[volume_up]
+bass sunai hi nahi deta, speaker tez kar
+I can barely hear this, bump the audio
+[volume_down amount=12]
+shor zyada hai awaaz ko 12 point gira do
+[volume_down]
+padosi gussa ho rahe, zara dheere bajne do speaker
+[volume_set level=65%]
+speaker ki awaaz theek 65% honi chahiye
+[volume_mute]
+class shuru ho gayi, laptop se ek bhi awaaz na aaye
+speaker ko khamosh kar do
+[brightness_up]
+balcony mein baitha hu, display bilkul kaala dikh raha, tez karo
+[brightness_down]
+sar dard ho raha screen ki chamak se, ghatao
+[brightness_set level=48]
+display ki roshni ko seedha 48 pe rok do
+[brightness_up amount=18]
+bump the screen light by 18
+
+[wifi_on]
+mail bhejni hai par net hi band pada hai, on kar
+[wifi_off]
+kuch der duniya se door rehna hai, laptop ka wifi kaat do
+[bluetooth_on]
+naya mouse jodna hai, bluetooth chaalu kijiye
+[bluetooth_off]
+battery bachao, bluetooth ki zaroorat nahi ab
+[hotspot_on]
+tablet pe internet pahunchana hai laptop ke hotspot se
+[hotspot_off]
+koi aur mere hotspot se juda hai, turant band karo
+
+[open_app app=obsidian]
+notes likhne hain, obsidian saamne lao
+[open_app app=ms paint]
+ms paint kahan hai, khol ke de
+[open_app app=thunderbird]
+get thunderbird running
+[open_app app=fl studio]
+beat banani hai fl studio start kariyo
+[close_app app=obsidian]
+obsidian ab kaam ka nahi, band karo ise
+[close_app app=whatsapp]
+whatsapp baar baar disturb kar raha, use close kr
+[close_app app=fortnite]
+get me out of fortnite
+[close_app app=music player]
+music player app hi band kar do poori
+[close_app app=excel ; close_app app=outlook]
+office ka kaam over, excel ke saath outlook bhi band kar dijiye
+[close_app app=valorant ; open_app app=intellij]
+bahut khel liya, valorant hatao, intellij kholo
+[close_all_except apps=obs, valorant]
+stream karna hai to obs aur valorant ko chhodo, baaki har app band kar do
+[close_all_except apps=zotero]
+paper likhna hai, zotero ke siva kuch bhi khula na rahe
+[close_all_except apps=terminal, brave]
+get rid of all windows apart from terminal and brave
+
+[start_mode mode=padhai]
+kal paper hai, pc ko padhai mode pe le chal
+[start_mode mode=hostel]
+warden aa raha hai jaldi hostel mode
+[start_mode mode=streaming]
+I'm going live, streaming mode on
+[start_mode mode=dadi]
+dadi mode chalu karo unhe video dikhani hai
+
+[find_file description=scholarship ka form]
+kal raat jo save kiya tha, scholarship ka form, kidhar chala gaya dhundo
+[find_file description=network security ki ppt]
+sir ko dikhani hai network security ki ppt, khoj ke la
+[find_file description=lease agreement from march]
+dig up the lease agreement from march
+[find_file description=cousin ki shaadi ka video]
+cousin ki shaadi ka video system mein kahi hoga, nikaal
+
+[resize_images files=signature ki photo size=20 kb]
+portal sirf 20 kb leta hai, signature ki photo utni kar do 20 kb
+[resize_images files=banner images]
+banner images website ke liye bhaari hain, halki kar do
+[convert_images files=heic photos format=jpeg]
+heic photos khulti nahi, jpeg bana ke de do
+[convert_images files=icons format=png]
+I'd like the icons as png files
+[zip_files files=internship ke documents]
+hr ko bhejne hain internship ke documents, ek zip taiyaar karo
+[zip_files files=lab manual aur code]
+lab manual aur code dono ko ek hi zip mein baandh do
+[resize_images files=fest ki photos ; zip_files]
+fest ki photos ko halka karke ek zip mein bhar do
+[convert_images files=posters format=webp ; resize_images size=600 px]
+posters webp mein daalo aur unhe 600 px pe le aao
+[resize_images files=drone shots size=2k ; convert_images format=jpg ; zip_files]
+drone shots ko 2k karo, jpg banao, last mein zip
+
+[clean_folder folder=downloads]
+downloads mein purani setup files bhari padi hain, jhaadu laga do
+[clean_folder folder=screenshots]
+screenshots folder ka kabaad nikaal do
+[clean_folder folder=thesis backup]
+sort out the mess in thesis backup
+
+[set_timer duration=18 minute]
+ande ubal rahe, 18 minute pe ghanti baja dena timer ki
+[set_timer duration=saade teen ghante]
+mock test hai, saade teen ghante ka timer shuru kar
+[set_timer duration=75 seconds]
+plank karunga, timer 75 seconds
+[set_reminder text=dentist ke paas jaane when=parso 4 baje]
+parso 4 baje dentist ke paas jaane ki yaad dilwa dena
+[set_reminder text=gas cylinder book karna when=kal subah]
+kal subah bolna mujhe ki gas cylinder book karna hai
+[set_reminder text=back up my laptop when=every friday]
+every friday ping me to back up my laptop
+[set_reminder text=nani ki dawai order karni]
+bhool jaunga main, nani ki dawai order karni hai, yaad dila
+
+[music_play what=mohit chauhan]
+barish ho rahi hai, mohit chauhan sunwa do
+[music_play what=gym wali playlist]
+gym wali playlist on kar jaldi
+[music_play]
+khamoshi kaat rahi hai, kuch sangeet ho jaye
+[music_pause]
+ye gaana ab thaam do, baat karni hai
+hold the music for a second
+[music_next]
+kitni baar sunu ye, koi aur bajao iske baad wala
+[music_previous]
+arre wo gaana nikal gaya, ek peeche jao
+[undo]
+ye to gadbad ho gayi, abhi wala step ulta do
+oops, put it back how it was
+
+[wifi_off ; bluetooth_off ; sleep]
+wifi bluetooth dono off karke laptop ko sone do
+[start_mode mode=padhai ; close_app app=instagram ; set_timer duration=50 minute]
+padhai mode lagao, instagram band, aur 50 minute ka timer
+[volume_set level=30 ; music_play what=lata ji ke gaane]
+awaaz 30 pe laake lata ji ke gaane laga dijiye
+[open_app app=zoom ; volume_up]
+zoom kholna aur awaaz bhi thodi badhana
+[close_all_except apps=teams ; brightness_up]
+meeting hai, teams ko chhod sab hatao aur screen tez kar do
+
+[clarify]
+haan wahi, use hata na
+wo jo kal kiya tha wahi phir se karna
+bas ab ise rok do band kar
+turn that one up
+kisi ko zip mein convert kar do
+mera wala app chala de
+kuch yaad dilana tha
+play around with it and make it low
+
+[none]
+pc ko chalne do, koi band na kare
+spotify ko haath mat lagana band mat karna
+whatever you do, don't clean the downloads folder
+ghar ka gate band kar aana
+mixer grinder off kar do kitchen mein
+kal raat laptop garam hoke khud band ho gaya
+restart karne se kya fayda hota hai
+india ka score kya hua
+flipkart se charger mangwa do
+tum bahut acche ho yaar
+bluetooth wale earphones kitne ke milte hain
+mere bhai ne gaming mode ke baare mein bataya tha

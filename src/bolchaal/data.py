@@ -1,0 +1,459 @@
+"""Grows the seeds into thousands of examples.
+
+The answer always comes from the seed. The helper model only rewrites sentences, and a
+rewrite is thrown out when a detail is missing or when the helper, asked separately what
+the rewrite means, doesn't come back to the seed's own actions.
+"""
+
+import hashlib
+import json
+import math
+import random
+import re
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from pathlib import Path
+
+from bolchaal import ollama
+from bolchaal.actions import ACTIONS, BY_NAME, Step, to_json
+from bolchaal.config import HELPER, SEEDS, Kind
+from bolchaal.seeds import NearCopies, Seed, read, read_slots
+
+SLOT = re.compile(r"\{([a-z_]+?)(\d?)\}")
+
+# Spellings people mix freely. A word can turn into any other word on its line.
+SPELLINGS = [
+    line.split()
+    for line in """
+karo kro karoo
+kar kr
+karna krna
+karke krke
+kar_do krdo kardo kr_do
+kar_de krde karde kr_de
+band bnd bandh bund
+mein me main mai
+hai h hain he
+hain hai h
+nahi nhi nahin nai
+mat mt matt
+awaaz awaz aawaz avaaz awaj
+badha bada badhaa
+badhao badao badhaao
+kam kum
+chalu chaalu chaloo
+chala chalaa chla
+chalao chlao chalaao
+kholo khol_do kholdo
+khol khl
+gaana gana ganna
+gaane gane
+chhoti choti chotti chhotti
+chhota chota chotta
+saaf saf
+dhundo dhoondo dhundho dundo
+dhund dhoond dhundh
+yaad yad
+dilana dilaana
+dila dilaa
+lagao lgao lagaao
+laga lga lagaa
+aur or aor
+mujhe mujhko muje
+alawa alava ilawa
+chhod chod chhor
+sab sabhi sb
+baaki baki
+abhi abi
+thoda thora toda
+thodi thori todi
+phir fir
+pehle pahle phle
+laptop leptop laptap
+computer computr kampyutar
+shutdown shut_down shutdwn
+restart restrt re-start
+volume volum valume
+brightness britness brightnes
+wifi wi-fi wify
+bluetooth blutooth bluetuth
+hotspot hot_spot hotspt
+please plz pls plss
+ko ku
+theek thik
+""".strip().splitlines()
+]
+VARIANTS: dict[str, list[str]] = {}
+for _words in SPELLINGS:
+    VARIANTS.setdefault(_words[0], []).extend(w.replace("_", " ") for w in _words[1:])
+
+BEFORE = ["yaar", "bhai", "arre", "suno", "please", "zara", "ok", "acha", "bro", "hey", "sun"]
+AFTER = ["yaar", "bhai", "please", "na", "jaldi", "zara", "plz", "ok", "bro"]
+
+
+@dataclass(frozen=True)
+class Example:
+    text: str
+    steps: list[Step]
+    source: str  # "seed", "rewrite" or "extra"
+
+    def line(self) -> str:
+        return json.dumps(
+            {"text": self.text, "steps": self.steps, "source": self.source}, ensure_ascii=False
+        )
+
+
+def values(steps: list[Step]) -> list[str]:
+    """Every detail in the answer. These words must stay exactly as they are."""
+    found = []
+    for step in steps:
+        for key, value in step.items():
+            if key != "action":
+                found += value if isinstance(value, list) else [value]
+    return found
+
+
+def fill(seed: Seed, slots: dict[str, list[str]], rng: random.Random) -> tuple[str, list[Step]]:
+    """Put random words in the seed's slots, the same ones in the sentence and the answer."""
+    chosen: dict[str, str] = {}
+    for name, number in SLOT.findall(f"{seed.text} {seed.answer}"):
+        slot = name + number
+        if slot not in chosen:
+            chosen[slot] = rng.choice([v for v in slots[name] if v not in chosen.values()])
+
+    def put(text: str) -> str:
+        return SLOT.sub(lambda match: chosen[match[1] + match[2]], text)
+
+    steps = []
+    for step in seed.steps:
+        steps.append({k: [put(x) for x in v] if isinstance(v, list) else put(v)
+                      for k, v in step.items()})  # fmt: skip
+    return put(seed.text), steps
+
+
+def respell(text: str, steps: list[Step], rng: random.Random) -> str:
+    """Change spellings, add small typos and filler words. Details are never touched."""
+    kept = sorted(set(values(steps)), key=len, reverse=True)
+    pattern = "|".join(rf"(?<!\w){re.escape(value)}(?!\w)" for value in kept)
+    parts = re.split(f"({pattern})", text) if kept else [text]
+    out = [part if part in kept else _respell_words(part, rng) for part in parts]
+    text = "".join(out)
+    if rng.random() < 0.15:
+        text = f"{rng.choice(BEFORE)} {text}"
+    if rng.random() < 0.15:
+        text = f"{text.rstrip('.?!')} {rng.choice(AFTER)}"
+    if rng.random() < 0.1 and text[0].isalpha() and not text.startswith(tuple(kept) or ("\0",)):
+        text = text[0].upper() + text[1:]
+    return text
+
+
+def _respell_words(part: str, rng: random.Random) -> str:
+    def change(match: re.Match) -> str:
+        word = match[0]
+        if word in VARIANTS and rng.random() < 0.25:
+            return rng.choice(VARIANTS[word])
+        if len(word) >= 5 and rng.random() < 0.05:
+            at = rng.randrange(1, len(word) - 1)
+            return rng.choice(
+                [
+                    word[:at] + word[at + 1 :],  # a letter missing
+                    word[:at] + word[at] + word[at:],  # a letter twice
+                    word[:at] + word[at + 1] + word[at] + word[at + 2 :],  # two swapped
+                ]
+            )
+        return word
+
+    return re.sub(r"[a-z-]+", change, part)
+
+
+# --- rewriting with the helper model ---
+
+REWRITE = """You write how young Indians type to their computer in casual Hinglish (Hindi in \
+English letters, mixed with English).
+Write {count} different ways to say this command. {style}
+Keep exactly the same meaning and add no new request. Don't just move the words around: use \
+other verbs and other sentences. Don't start with aap or tum. Use Roman letters only.
+{keep}
+Command: {text}
+It means: {meaning}
+Write one per line. No numbers, no quotes, no explanation."""
+
+STYLES = [
+    "Talk like to a close friend, with 'tu' forms like kar de, laga de.",
+    "Be polite, with 'aap' or 'tum' forms like kar dijiye, kar do.",
+    "Give a short everyday reason in each one.",
+    "Be very short, two to five words each.",
+    "Mix in more English words, like students do.",
+    "Say it indirectly, like a wish or a question.",
+    "Write plain simple English instead of Hinglish.",
+]
+
+
+CHECK_EXAMPLES = {
+    "raat ko 10 baje system off ho jana chahiye": ["shutdown"],
+    "word aur excel dono hata do": ["close_app", "close_app"],
+    "paint ke alawa sab hatao aur sound band": ["close_all_except", "volume_mute"],
+    "photos chhoti karke zip kar do": ["resize_images", "zip_files"],
+    "pankha chala do": ["none"],
+    "system off mat karna": ["none"],
+    "aaj mausam accha hai": ["none"],
+    "band karo": ["clarify"],
+}
+CHECK = "\n".join(
+    [
+        "Which actions does the user's Hinglish or English command ask for? Reply only with a "
+        "JSON list of action names, one for each app or step, in order. A time or delay is not an "
+        "extra action. Things that are not on this PC, like a fan or a TV, are none. Actions:",
+        *(f"- {action.name}: {action.help}" for action in ACTIONS),
+        "Examples:",
+        *(f"{text} -> {json.dumps(names)}" for text, names in CHECK_EXAMPLES.items()),
+    ]
+)
+
+
+def rewrites(text: str, steps: list[Step], count: int, seed: int) -> list[str]:
+    """Ask the helper for new ways to say it, and keep only those that still mean the same."""
+    kept = values(steps)
+    keep = "Copy these words exactly: " + ", ".join(f'"{v}"' for v in kept) if kept else ""
+    style = STYLES[seed % len(STYLES)]
+    prompt = REWRITE.format(count=count, style=style, keep=keep, text=text, meaning=to_json(steps))
+    reply = ollama.ask(HELPER, prompt, temperature=0.9, seed=seed, num_predict=250, num_ctx=2048)
+    texts = [re.sub(r"^\W*(\w[.)]\s+)?", "", line).strip(" \"'") for line in reply.splitlines()]
+    texts = list(dict.fromkeys(texts))[:count]
+    return [t for t in texts if looks_right(t, text, steps) and same(t, steps)]
+
+
+def looks_right(new: str, old: str, steps: list[Step]) -> bool:
+    """Quick checks that need no model."""
+    if not 2 <= len(new) <= 150 or not new.isascii() or new.lower() == old.lower():
+        return False
+    if re.search(r"\b(switch|turn|shut|close|open|start|stop) (it|this|that)\b", new.lower()):
+        return False  # without a name it is unclear, and must not teach a clear answer
+    left = new
+    for value in values(steps):
+        if value not in left:
+            return False
+        left = left.replace(value, " ", 1)
+    old_numbers = re.findall(r"\d+", old)
+    return all(number in old_numbers for number in re.findall(r"\d+", left))
+
+
+def same(text: str, steps: list[Step]) -> bool:
+    """Ask the helper, without showing the answer, which actions the rewrite asks for."""
+    names = {"type": "array", "items": {"enum": list(BY_NAME)}, "minItems": 1, "maxItems": 4}
+    reply = ollama.ask(
+        HELPER, text, system=CHECK, format=names, temperature=0, num_predict=60, num_ctx=2048
+    )
+    try:
+        found = json.loads(reply)
+    except ValueError:
+        return False
+    wanted = [step["action"] for step in steps]
+    # The helper likes to add a timer for a delay, and to open the apps that should stay open.
+    if any("when" in step for step in steps) and "set_timer" not in wanted:
+        found = [name for name in found if name != "set_timer"]
+    if "close_all_except" in wanted and "open_app" not in wanted:
+        found = [name for name in found if name != "open_app"]
+    return found == wanted
+
+
+# --- building the sets ---
+
+
+def exam(kind: Kind, config: dict) -> list[Seed]:
+    """Practice never touches the real exam. It borrows lines from validation instead."""
+    if not kind.practice:
+        return read(SEEDS / "exam.txt")
+    return _shuffled_validation()[: config["exam"]]
+
+
+def validation(kind: Kind, config: dict) -> list[Seed]:
+    if not kind.practice:
+        return read(SEEDS / "validation.txt")
+    return _shuffled_validation()[config["exam"] :][: config["validation"]]
+
+
+def _shuffled_validation() -> list[Seed]:
+    seeds = read(SEEDS / "validation.txt")
+    random.Random(1).shuffle(seeds)
+    return seeds
+
+
+def held_out() -> list[str]:
+    return [s.text for name in ("exam", "validation") for s in read(SEEDS / f"{name}.txt")]
+
+
+def load(path: Path) -> list[Example]:
+    """Reads examples. A line cut off by a crash is skipped."""
+    examples = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                examples.append(Example(**json.loads(line)))
+            except (ValueError, TypeError):
+                continue
+    return examples
+
+
+def save(path: Path, examples: list[Example]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text("".join(e.line() + "\n" for e in examples), encoding="utf-8")
+    temporary.replace(path)
+
+
+def ask_for_rewrites(
+    jobs: list[tuple[str, str, list[Step]]],
+    path: Path,
+    count: int,
+    on_step: Callable[[int], None],
+) -> dict[str, list[Example]]:
+    """Runs the jobs (id, text, answer). Finished ones are in the file and are not redone."""
+    done: dict[str, list[Example]] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+                done[item["id"]] = [Example(t, item["steps"], "rewrite") for t in item["texts"]]
+            except (ValueError, KeyError):
+                continue
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as file:
+        file.write("\n")  # so a half-written last line can't spoil the next one
+        for number, (id, text, steps) in enumerate(jobs, 1):
+            if id not in done:
+                texts = rewrites(text, steps, count, seed=int(_hash(id)[:6], 16))
+                file.write(json.dumps({"id": id, "steps": steps, "texts": texts}) + "\n")
+                file.flush()
+                done[id] = [Example(t, steps, "rewrite") for t in texts]
+            on_step(number)
+    return done
+
+
+def _hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def rewrite_jobs(seeds: list[Seed], slots: dict, fills: int, tag: str) -> list:
+    jobs = []
+    for seed in seeds:
+        # Rewriting an unclear request usually makes it clear, so those only get respelled.
+        if seed.answer == "clarify":
+            continue
+        for number in range(fills if SLOT.search(seed.text) else 1):
+            id = _hash(f"{tag}|{number}|{seed.text}|{seed.answer}")[:16]
+            text, steps = fill(seed, slots, random.Random(id))
+            jobs.append((id, text, steps))
+    return jobs
+
+
+def mix(
+    seeds: list[Seed],
+    rewritten: list[Example],
+    slots: dict,
+    total: int,
+    rng: random.Random,
+    source: str,
+    avoid: set[str] = frozenset(),
+) -> list[Example]:
+    """Draws examples until there are enough, spread over all kinds of answers."""
+    groups: dict[str, list[Seed | Example]] = {}
+    for item in [*seeds, *rewritten]:
+        steps = item.steps
+        groups.setdefault("+".join(s["action"] for s in steps), []).append(item)
+    names = list(groups)
+    weights = [math.sqrt(len(groups[name])) for name in names]
+    blocked = NearCopies(held_out())
+    seen, found = set(avoid), []
+    for _ in range(total * 20):  # small groups run out of new sentences, so don't try forever
+        if len(found) == total:
+            break
+        item = rng.choice(groups[rng.choices(names, weights)[0]])
+        if isinstance(item, Seed):
+            text, steps = fill(item, slots, rng)
+            where = source
+        else:
+            text, steps, where = item.text, item.steps, item.source
+        text = respell(text, steps, rng)
+        if text.lower() not in seen and not blocked.has(text):
+            seen.add(text.lower())
+            found.append(Example(text, steps, where))
+    return found
+
+
+def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
+    """Makes the first training set, or loads it if it is already there."""
+    path = kind.data / "train.jsonl"
+    if path.exists():
+        return load(path)
+    sizes = config["data"]
+    slots = read_slots(SEEDS / "slots.txt")
+    seeds = read(SEEDS / "train.txt")
+    to_rewrite = seeds
+    if "seeds" in sizes:
+        to_rewrite = random.Random(2).sample(seeds, sizes["seeds"])
+    jobs = rewrite_jobs(to_rewrite, slots, sizes["fills_per_seed"], "first")
+    progress.stage("generate", "Writing new ways to say each command.", len(jobs))
+    done = ask_for_rewrites(
+        jobs, kind.data / "rewrites.jsonl", sizes["rewrites"], _step(progress, heat)
+    )
+    rewritten = [example for id, *_ in jobs for example in done[id]]
+    examples = mix(seeds, rewritten, slots, sizes["examples"], random.Random(3), "seed")
+    save(path, examples)
+    progress.event("metric", name="training_examples", value=len(examples))
+    ollama.unload()
+    return examples
+
+
+def generate_extra(
+    kind: Kind, config: dict, round: int, weak: list[str], old: list[Example], progress, heat
+) -> list[Example]:
+    """New examples for the weak types. Made from training seeds only, never from validation.
+
+    weak holds action groups like "close_app" or "resize_images+zip_files".
+    """
+    path = kind.data / f"extra-{round}.jsonl"
+    if path.exists():
+        return load(path)
+    sizes = config["data"]
+    slots = read_slots(SEEDS / "slots.txt")
+    names = {name for group in weak for name in group.split("+")}
+    seeds = [
+        seed for seed in read(SEEDS / "train.txt") if names & {s["action"] for s in seed.steps}
+    ]
+    if not seeds:
+        return []
+    rng = random.Random(100 + round)
+    chosen = rng.sample(seeds, min(len(seeds), sizes["extra_per_round"] // 10))
+    jobs = rewrite_jobs(chosen, slots, 1, f"extra-{round}")
+    progress.stage("generate", "Writing more examples of what it gets wrong.", len(jobs))
+    done = ask_for_rewrites(
+        jobs, kind.data / f"extra-{round}-rewrites.jsonl", sizes["rewrites"], _step(progress, heat)
+    )
+    rewritten = [example for id, *_ in jobs for example in done[id]]
+    avoid = {example.text.lower() for example in old}
+    found = mix(seeds, rewritten, slots, sizes["extra_per_round"], rng, "extra", avoid)
+    save(path, found)
+    ollama.unload()
+    return found
+
+
+def _step(progress, heat) -> Callable[[int], None]:
+    def step(number: int) -> None:
+        progress.step(number)
+        heat.check()
+
+    return step
+
+
+def without_near_copies(examples: list[Example]) -> list[Example]:
+    """Checked again before every training, because the exam may have been edited since."""
+    blocked = NearCopies(held_out())
+    return [example for example in examples if not blocked.has(example.text)]
+
+
+def fingerprint(paths: Iterator[Path] | list[Path]) -> str:
+    total = hashlib.sha256()
+    for path in paths:
+        total.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return total.hexdigest()[:16]

@@ -1,0 +1,92 @@
+# Words that fill the {slots} in train.txt. Separate them with commas.
+
+[app]
+chrome, whatsapp, vs code, spotify, discord, steam, telegram, notepad, word, excel, powerpoint
+firefox, edge, brave, vlc, zoom, teams, obs, photoshop, figma, calculator, paint, file explorer
+settings, valorant, minecraft, gta, postman, android studio, pycharm, notion, canva, youtube
+instagram, gmail, blender, task manager, cmd, epic games, netflix, premiere pro, github desktop
+
+[delay]
+10 min baad, 5 minute baad, 20 min mein, aadhe ghante baad, aadhe ghante mein, 1 ghante baad
+2 ghante baad, ek ghante mein, 45 minute baad, 30 sec mein, thodi der baad, 15 mins baad
+in 10 minutes, after 1 hour, in half an hour, do ghante baad, paanch minute mein, 90 min baad
+dedh ghante baad, after 30 mins
+
+[clock]
+raat 11 baje, 11 baje, raat ko 12 baje, subah 6 baje, sham 7 baje, kal subah 8 baje, 10:30 pe
+at 11 pm, 12:30 baje, at midnight, aaj raat 2 baje, saade 10 baje, dopahar 3 baje, 9 pm ko
+at 7:15, kal sham ko, paune 9 baje, 1 baje raat ko
+
+[when]
+10 min baad, raat 11 baje, 2 ghante baad, 11:30 pe, aadhe ghante mein, raat ko 1 baje, 20 min baad
+ek ghante baad, 12 baje, 5 min mein, saade 11 baje, 40 minute baad, sham 6 baje, 3 ghante baad
+subah 5 baje, 15 minute mein, 25 min baad, dedh ghante baad
+
+[when_en]
+in 10 minutes, at 11 pm, after 2 hours, in half an hour, at midnight, in 45 mins, at 6:30
+after 20 minutes, tomorrow at 9 am, tonight at 10, in an hour, at 7 in the evening
+
+[amount]
+10, 20, 5, 15, 30, 10%, 20%, 25%, 2, 40
+
+[level]
+50, 30, 70, 100, 20, 80%, 50%, 45, 10%, 60, 25, 35%, 90, 15, full, 40%, 65
+
+[mode]
+padhai, gaming, hostel, coding, movie, sone, office, focus, study, presentation, meeting, exam
+chill, party, reading, editing, night, project
+
+[description]
+resume wali pdf, kal wala assignment, physics ke notes, goa trip ki photos, aadhar card ki pdf
+pichle hafte ki ppt, dbms ka assignment, birthday wali video, fees ki receipt, os lab file
+semester 3 ka result, project report, bijli ka bill, passport size photo, marksheet ki pdf
+interview wali recording, maths ka question paper, internship ka offer letter, hostel form
+kal download ki hui zip, python wali script, shaadi ki photos, budget wali excel sheet
+ml ke lecture notes, train ki ticket, sem 5 timetable, pan card scan, logo ka png
+
+[file_en]
+resume pdf, tax receipt, physics notes, budget spreadsheet, project report from last week
+wedding photos, offer letter, chemistry lab file, holiday video, rent agreement, old cv
+presentation I made yesterday, internship certificate, meeting recording
+
+[images]
+images, photos, trip ki photos, screenshots, downloads wali images, tasveerein, saari photos
+desktop ki images, pics, project ke screenshots, dono photos, birthday ki pics, saari images
+wallpapers, passport photo, whatsapp images, product photos
+
+[things]
+files, photos, notes, assignment ki files, project folder, screenshots, saari pdf, code files
+report aur ppt, downloads ki files, lab files, videos, documents, src folder, saare notes, bills
+
+[size]
+800 px, 50%, 1080p, 1920x1080, 500 kb, 200 kb, 2 mb, 1024 px, 640x480, 25%, 100 kb, 720p, 1 mb
+
+[format]
+png, jpg, webp, jpeg, gif, bmp, avif, tiff
+
+[folder]
+downloads, desktop, documents, screenshots, temp, pictures, videos, download, recycle bin
+project, music, d drive, assignments, semester 4, camera roll
+
+[duration]
+10 min, 5 minute, 25 minutes, 1 ghante, aadhe ghante, 45 sec, 2 min, 90 seconds, 20 minute
+do ghante, 15 min, 3 minute, 50 min, 1 hour, 30 second, dedh ghante, paanch minute, 7 min
+
+[task_ne]
+mummy ko call karne, dawai lene, assignment submit karne, paani peene, laundry uthane, fees bharne
+gym jaane, recharge karne, sir ko mail karne, charger lene, khana khane, class join karne
+rent dene, kapde dhone, dost ko wish karne, doodh laane, form bharne, code push karne
+
+[task_na]
+mummy ko call karna, dawai leni, assignment submit karna, paani peena, laundry uthani, fees bharni
+gym jaana, recharge karna, sir ko mail karna, charger lena, khana khana, class join karni
+rent dena, kapde dhone, dost ko birthday wish karna, doodh laana, form bharna, lab file banani
+
+[task_en]
+call mom, take medicine, submit the assignment, drink water, pay the rent, join the meeting
+email the professor, charge my phone, buy milk, renew the pass, pick up laundry, stretch
+
+[music]
+arijit singh ke gaane, lofi, purane gaane, punjabi songs, kishore kumar, sad songs, party songs
+ap dhillon, workout playlist, 90s ke gaane, tum hi ho, bhajan, rap, meri playlist, kesariya
+romantic gaane, instrumental music, honey singh, ghazal, study music, diljit ke gaane, taylor swift

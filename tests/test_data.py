@@ -1,0 +1,125 @@
+import json
+import random
+
+import pytest
+
+from bolchaal import data, ollama
+from bolchaal.actions import BY_NAME, parse_short
+from bolchaal.config import PRACTICE, REAL, SEEDS, load
+from bolchaal.data import SLOT, Example, fill, held_out, looks_right, mix, respell, values
+from bolchaal.seeds import NearCopies, Seed, read, read_slots, sound, write
+
+SETS = {name: read(SEEDS / f"{name}.txt") for name in ("train", "validation", "exam")}
+SLOTS = read_slots(SEEDS / "slots.txt")
+
+
+@pytest.mark.parametrize("name", SETS)
+def test_seeds_cover_all_actions_without_repeats(name):
+    seeds = SETS[name]
+    assert {step["action"] for seed in seeds for step in seed.steps} == set(BY_NAME)
+    assert len({seed.text for seed in seeds}) == len(seeds)
+
+
+@pytest.mark.parametrize("name", ["validation", "exam"])
+def test_details_are_copied_from_the_sentence(name):
+    for seed in SETS[name]:
+        assert not SLOT.search(seed.text)
+        for value in values(seed.steps):
+            assert value in seed.text
+
+
+def test_every_filled_seed_has_its_details():
+    rng = random.Random(0)
+    for seed in SETS["train"]:
+        text, steps = fill(seed, SLOTS, rng)
+        assert "{" not in text + str([values(steps)])
+        for value in values(respelled := steps):
+            assert value in respell(text, respelled, rng)
+
+
+def test_the_three_sets_share_no_near_copies():
+    exam = NearCopies([s.text for s in SETS["exam"]])
+    validation = NearCopies([s.text for s in SETS["validation"]])
+    assert not [s.text for s in SETS["train"] + SETS["validation"] if exam.has(s.text)]
+    assert not [s.text for s in SETS["train"] if validation.has(s.text)]
+
+
+def test_spellings_sound_the_same():
+    assert sound("chhoti") == sound("choti") == sound("chotti")
+    assert NearCopies(["ye photos chhoti kar do"]).has("Ye photos choti krdo!")
+    assert not NearCopies(["pc band karo"]).has("chrome band karo")
+
+
+def test_mixed_data_is_unique_and_not_held_out():
+    exam_line = Example(SETS["exam"][0].text, SETS["exam"][0].steps, "rewrite")
+    found = mix(SETS["train"], [exam_line] * 50, SLOTS, 500, random.Random(1), "seed")
+    texts = [e.text.lower() for e in found]
+    assert len(texts) == len(set(texts)) == 500
+    blocked = NearCopies(held_out())
+    assert not any(blocked.has(text) for text in texts)
+
+
+def test_practice_never_uses_the_exam_and_its_sets_dont_overlap():
+    config = load(PRACTICE)
+    exam = {s.text for s in data.exam(PRACTICE, config)}
+    validation = {s.text for s in data.validation(PRACTICE, config)}
+    assert not exam & {s.text for s in SETS["exam"]}
+    assert exam and validation and not exam & validation
+    assert PRACTICE.data != REAL.data and PRACTICE.models != REAL.models
+    assert PRACTICE.model_name != REAL.model_name
+
+
+STEPS = parse_short("shutdown when=10 min baad")
+
+
+@pytest.mark.parametrize(
+    "new, good",
+    [
+        ("laptop 10 min baad off kar dena", True),
+        ("laptop off kar dena", False),  # lost the time
+        ("10 min baad ya 20 min baad off karo", False),  # a new number
+        ("१० 10 min baad बंद करो", False),
+        ("switch it off 10 min baad", False),  # which thing?
+        ("10 min baad pc band karo", False),  # not a rewrite
+    ],
+)
+def test_quick_checks_on_rewrites(new, good):
+    assert looks_right(new, "10 min baad pc band karo", STEPS) == good
+
+
+def test_rewrites_that_change_the_meaning_are_thrown_out(monkeypatch):
+    def helper(model, prompt, system=None, **_):
+        if system is None:
+            return "1. 10 min baad so ja pc\n- 10 min baad off ho ja pc"
+        action = "sleep" if "so ja" in prompt else "shutdown"
+        return json.dumps([action])
+
+    monkeypatch.setattr(ollama, "ask", helper)
+    kept = data.rewrites("10 min baad pc band karo", STEPS, 2, seed=1)
+    assert kept == ["10 min baad off ho ja pc"]
+
+
+def test_the_helpers_usual_extras_are_allowed(monkeypatch):
+    monkeypatch.setattr(ollama, "ask", lambda *_, **__: '["set_timer", "shutdown"]')
+    assert data.same("10 min baad pc band karo", STEPS)
+    assert not data.same("pc band karo", parse_short("shutdown"))
+
+
+def test_rewriting_goes_on_after_a_crash(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(data, "rewrites", lambda text, *_, **__: asked.append(text) or ["new"])
+    jobs = [("a", "one", STEPS), ("b", "two", STEPS)]
+    path = tmp_path / "rewrites.jsonl"
+    data.ask_for_rewrites(jobs[:1], path, 1, lambda _: None)
+    with path.open("a") as file:
+        file.write('{"id": "b", "ste')  # cut off by the crash
+    done = data.ask_for_rewrites(jobs, path, 1, lambda _: None)
+    assert asked == ["one", "two"] and set(done) == {"a", "b"}
+    data.ask_for_rewrites(jobs, path, 1, lambda _: None)
+    assert asked == ["one", "two"]
+
+
+def test_seed_files_can_be_written_and_read_again(tmp_path):
+    seeds = [Seed("chrome kholo", "open_app app=chrome"), Seed("hello", "none")]
+    write(tmp_path / "x.txt", seeds, "Title\nMore")
+    assert read(tmp_path / "x.txt") == seeds

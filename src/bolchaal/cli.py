@@ -1,0 +1,236 @@
+"""The commands. Run  .\\bolchaal  to see them."""
+
+import argparse
+import shutil
+import sys
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+
+from bolchaal import ollama
+from bolchaal.actions import from_json, to_short
+from bolchaal.config import (
+    BASE,
+    BASE_REPO,
+    BASE_REVISION,
+    HELPER,
+    PRACTICE,
+    REAL,
+    ROOT,
+    RUNS,
+    Kind,
+    load,
+)
+from bolchaal.guard import Trouble, free_gb, gpu
+
+
+def check(_) -> bool:
+    config = load(REAL)
+    results = []
+
+    def say(good: bool, name: str, found: object) -> None:
+        results.append(good)
+        print(f"  {'ok     ' if good else 'PROBLEM'} {name}: {found}")
+
+    card = gpu("name")
+    say(card is not None, "Graphics card", card or "no NVIDIA card found")
+    if card:
+        free = int(gpu("memory.free") or 0)
+        say(free > 3000, "Free GPU memory", f"{free} MB (3000 needed, close games and browsers)")
+        print(f"          GPU temperature: {gpu('temperature.gpu')} C")
+    disk = free_gb(ROOT)
+    say(disk > config["min_free_gb"], "Free disk space", f"{disk:.0f} GB")
+    say(sys.version_info[:2] == (3, 12), "Python", sys.version.split()[0])
+    try:
+        import torch
+
+        works = torch.cuda.is_available()
+        say(works, "PyTorch", f"{version('torch')}, {'sees' if works else 'does NOT see'} the GPU")
+    except (ImportError, PackageNotFoundError):
+        say(False, "PyTorch", 'missing, run: uv pip install -e ".[train,dev]"')
+    say(ollama.program() is not None, "Ollama", ollama.program() or "not installed")
+    if ollama.program():
+        ollama.start()
+        say(ollama.has(HELPER), "Helper model", HELPER)
+    say((BASE / "config.json").exists(), "Base model", BASE_REPO)
+    from bolchaal.compress import CONVERT, QUANTIZE
+
+    say(QUANTIZE.exists() and CONVERT.exists(), "Compression tools", "llama.cpp")
+    print("\nAll good." if all(results) else "\nMissing downloads are fixed by: .\\bolchaal setup")
+    return all(results)
+
+
+def setup(_) -> None:
+    from huggingface_hub import snapshot_download
+
+    from bolchaal.compress import get_tools
+
+    print("Getting the compression tools...")
+    get_tools()
+    print("Getting the base model (3 GB)...")
+    wanted = ["*.json", "*.txt", "*.safetensors", "LICENSE"]
+    snapshot_download(BASE_REPO, revision=BASE_REVISION, local_dir=BASE, allow_patterns=wanted)
+    print("Getting the helper model (2.5 GB)...")
+    ollama.run("pull", HELPER, show=True)
+
+
+def generate(options) -> bool:
+    from bolchaal import loop
+
+    if options.again:
+        if (REAL.run / "state.json").exists() and loop.State(REAL.run / "state.json")["rounds"]:
+            raise Trouble("A training run uses this data. Finish it first.")
+        for path in REAL.data.glob("*"):
+            path.unlink()
+    good = loop.work(REAL, loop.Loop.generate)
+    if good:
+        print("Next: .\\bolchaal review")
+    return good
+
+
+def review(_) -> None:
+    from bolchaal import review as reviewing
+
+    reviewing.run()
+
+
+def train(options) -> bool:
+    from bolchaal import loop
+
+    kind = PRACTICE if options.practice else REAL
+    if options.new:
+        loop.start_new(kind)
+    state = kind.run / "state.json"
+    if state.exists() and loop.State(state)["finished"]:
+        print("This run is finished. See: .\\bolchaal report   Start another: train --new")
+        return True
+    if not kind.practice and not loop.reviewed(kind):
+        raise Trouble("Review the exam and the sample first. Run: .\\bolchaal review")
+    return loop.work(kind, loop.Loop.train)
+
+
+def report(options) -> None:
+    kind = PRACTICE if options.practice else REAL
+    if not kind.report.exists():
+        raise Trouble("There is no report yet.")
+    print(kind.report.read_text(encoding="utf-8"))
+
+
+def try_it(options) -> None:
+    kind = PRACTICE if options.practice else REAL
+    ollama.start()
+    if not ollama.has(kind.model_name):
+        raise Trouble("There is no finished model yet. Train one, or run: .\\bolchaal download")
+    if options.file:
+        lines = Path(options.file).read_text(encoding="utf-8").splitlines()
+    else:
+        print("Type a command. Nothing is carried out or saved. Empty line = stop.")
+        lines = iter(lambda: input("\n> ").strip(), "")
+    for line in lines:
+        if not line.strip():
+            continue
+        steps = from_json(ollama.ask(kind.model_name, line.strip()))
+        shown = to_short(steps) if steps else "(broken answer)"
+        print(f"{line}\n    = {shown}" if options.file else f"  = {shown}")
+
+
+def _size(path: Path) -> int:
+    if path.is_file():
+        return path.stat().st_size
+    return sum(file.stat().st_size for file in path.rglob("*") if file.is_file())
+
+
+def temporary_files() -> list[Path]:
+    """Things that can be deleted without losing a finished round, the best version or data."""
+    found: list[Path] = []
+    for kind in (REAL, PRACTICE):
+        found += [kind.models / name for name in ("merged", "full.gguf", "full.part.gguf")]
+        found += [kind.models / "final" / "part.gguf"]
+        found += kind.models.glob("round-*/checkpoint-*")
+        found += kind.models.glob("round-*/adapter-new")
+    found += [PRACTICE.models, PRACTICE.data]
+    return [path for path in found if path.exists()]
+
+
+def clean(_) -> None:
+    from bolchaal.guard import OnlyOne
+
+    with OnlyOne(RUNS / "lock"):
+        found = temporary_files()
+        if not found:
+            print("Nothing to clean up.")
+            return
+        for path in found:
+            print(f"  {_size(path) / 1e6:9.1f} MB  {path.relative_to(ROOT)}")
+        if input("Delete these? (yes/no) ").strip().lower() not in ("yes", "y"):
+            return
+        for path in found:
+            shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
+        if PRACTICE.run.exists():  # its model is gone, so it can't be continued
+            shutil.rmtree(PRACTICE.run)
+        print("Done.")
+
+
+def upload(_) -> None:
+    from bolchaal import upload as uploading
+
+    uploading.run()
+
+
+def download(_) -> None:
+    from bolchaal import download as downloading
+
+    found = downloading.release()
+    if found is None:
+        raise Trouble("The model isn't published yet.")
+    folder = ROOT / "models" / "downloaded"
+    try:
+        downloading.download(
+            folder, *found, lambda part: print(f"\r  {part:.0%}", end="", flush=True)
+        )
+    except downloading.DownloadDamaged:
+        raise Trouble("The download was cut off or damaged. Run it again.") from None
+    except OSError:
+        raise Trouble("No connection. Run it again later, it continues where it was.") from None
+    print("\nLoading it in Ollama...")
+    ollama.run("create", Kind("real").model_name, "-f", "Modelfile", folder=folder)
+    print("Ready. Try it: .\\bolchaal try")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="bolchaal", description="Hinglish commands to actions.")
+    commands = parser.add_subparsers(required=True, metavar="command")
+
+    def add(name: str, job, help: str):
+        command = commands.add_parser(name, help=help)
+        command.set_defaults(job=job)
+        return command
+
+    add("check", check, "check this PC")
+    add("setup", setup, "download the base model, helper model and tools")
+    add("generate", generate, "make the training data").add_argument(
+        "--again", action="store_true", help="throw the old data away first"
+    )
+    add("review", review, "correct the exam and look at a sample of the data")
+    command = add("train", train, "train, or go on where it stopped")
+    command.add_argument("--new", action="store_true", help="put the old run aside, start again")
+    command.add_argument("--practice", action="store_true", help="a tiny test of every stage")
+    add("report", report, "show the report").add_argument("--practice", action="store_true")
+    command = add("try", try_it, "type sentences and see the actions")
+    command.add_argument("file", nargs="?", help="or read them from a text file")
+    command.add_argument("--practice", action="store_true")
+    add("clean", clean, "delete temporary and practice files")
+    add("upload", upload, "publish the finished model on Hugging Face (asks first)")
+    add("download", download, "download the published model")
+    options = parser.parse_args()
+    try:
+        return 1 if options.job(options) is False else 0
+    except (Trouble, ollama.OllamaProblem) as problem:
+        print(f"\n{problem}")
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,50 @@
+# Settings for the automatic loop. Change them, then run train again.
+
+target_score = 90       # stop when the validation score reaches this
+max_hours = 8           # stop after this much training time (pauses between runs don't count)
+patience = 3            # stop after this many rounds in a row with no improvement
+max_rounds = 10
+save_every = 120        # seconds between checkpoints inside a round
+min_free_gb = 15        # refuse to start with less free disk space
+
+[data]
+examples = 6000         # size of the first training set
+fills_per_seed = 2      # how many filled-in versions of each seed the helper rewrites
+rewrites = 5            # rewrites asked for each time
+extra_per_round = 800   # new examples for the weak types before each later round
+
+[heat]                  # GPU temperature in Celsius
+pause_at = 87
+resume_at = 75
+
+# The presets, tried in order, one per round. After the last one it starts again.
+[[settings]]
+rank = 16
+learning_rate = 2e-4
+epochs = 2
+
+[[settings]]
+rank = 32
+learning_rate = 1e-4
+epochs = 3
+
+[[settings]]
+rank = 16
+learning_rate = 3e-4
+epochs = 3
+
+[[settings]]
+rank = 32
+learning_rate = 2e-4
+epochs = 4
+
+# "train --practice" uses these instead: tiny, only to prove that every stage works.
+[practice]
+target_score = 101      # can't be reached, so it always does every round
+max_hours = 0.25
+patience = 2
+max_rounds = 2
+save_every = 5
+data = { examples = 240, seeds = 12, fills_per_seed = 1, rewrites = 3, extra_per_round = 40 }
+validation = 24
+exam = 10

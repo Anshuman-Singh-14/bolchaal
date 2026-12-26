@@ -1,0 +1,733 @@
+# Seed commands for training. The format is explained in src/bolchaal/seeds.py.
+# Everything here is public: never add personal commands.
+
+[shutdown]
+pc band karo
+band karde pc
+shutdown
+laptop band kar do
+pc off kar
+computer band kar dena yaar
+system shutdown karo
+chal ab laptop band kar de, neend aa rahi hai
+kaam khatam, pc band kar do
+pc ko band kr de bhai
+turn off the computer
+shut down my laptop please
+switch off the pc
+bas ho gaya aaj ka, system off kar do
+laptop ko off karo jaldi
+kya tum pc band kar sakte ho
+aap please computer band kar dijiye
+main ja raha hu, pc switch off kar dena
+power off
+pc bujha do
+padhai ho gayi, ab laptop shut down kar de
+machine band karo
+
+[shutdown when={when}]
+{when} pc band karna
+{when} laptop off kar dena
+pc ko {when} shutdown kar do
+{when} system band ho jana chahiye
+laptop {when} band kar dena, main so jaunga
+{when} apne aap band ho jaye pc aisa kar do
+download chal raha hai, {when} pc band kar dena
+yaar {when} computer switch off kar diyo
+shutdown laga do {when}
+tu {when} pc band kar dena theek hai
+
+[shutdown when={when_en}]
+shut down the pc {when_en}
+turn the laptop off {when_en}
+{when_en} power off the computer
+schedule a shutdown {when_en}
+
+[restart]
+pc restart karo
+restart
+laptop ko restart maar de
+system reboot kar do
+pc hang ho raha hai, restart kar de
+ek baar band karke chalu karo pc ko
+reboot the computer
+restart my laptop please
+computer dobara start karo
+update aaya hai, restart kar do system
+laptop phir se on karo band karke
+bhai pc atak gaya, reboot maar
+
+[restart when={when}]
+{when} pc restart karna
+{when} laptop reboot kar dena
+system ko {when} restart kar do
+update ke liye {when} restart laga do
+
+[restart when={when_en}]
+restart the pc {when_en}
+reboot my laptop {when_en}
+
+[sleep]
+pc ko sula do
+laptop sleep pe daal do
+sleep mode mein daal de pc ko
+put the computer to sleep
+system ko sleep kar do
+thodi der ke liye laptop ko sula de
+make my laptop sleep
+main khana khane ja raha, pc sleep pe laga do
+pc so jaye ab
+computer ko sleep me dalo
+
+[sleep when={when}]
+{when} laptop ko sula dena
+{when} pc sleep pe daal dena
+pc ko {when} sleep mode mein daal do
+{when} system so jana chahiye
+
+[sleep when={when_en}]
+put the laptop to sleep {when_en}
+sleep the pc {when_en}
+
+[cancel_power]
+shutdown cancel karo
+wo jo shutdown lagaya tha hata do
+pc band hone wala tha, rok do
+restart cancel kar de
+abhi shutdown mat hone do, timer hata do band hone ka
+cancel the shutdown
+stop the scheduled restart
+shutdown rok
+jo band hone ka time set kiya tha wo cancel
+nahi nahi shutdown roko, kaam baaki hai
+scheduled shutdown hata do
+abort shutdown
+laptop sleep hone wala hai, usko cancel karo
+don't shut down anymore, cancel it
+pc ka auto band hona cancel kar do
+
+[volume_up]
+awaaz badhao
+volume badha do
+sound tez karo
+aawaz thodi badha de
+kuch sunai nahi de raha, awaaz badha
+volume up
+make it louder
+thoda loud karo
+awaz kam hai yaar badhao
+increase the volume
+sound up kar do zara
+aur tez karo awaaz
+
+[volume_up amount={amount}]
+volume {amount} badha do
+awaaz {amount} aur badhao
+sound {amount} tez kar do
+increase volume by {amount}
+volume up by {amount} please
+
+[volume_down]
+awaaz kam karo
+volume kam kar do
+sound dheere karo
+bahut tez awaaz hai, kam kar
+volume down
+thodi awaaz ghata do
+make it quieter
+lower the volume
+kaan phat rahe hain, awaaz dheemi karo
+sab so rahe hain, sound halka kar do
+aawaj km kr
+volume neeche karo
+
+[volume_down amount={amount}]
+volume {amount} kam karo
+awaaz {amount} ghata do
+sound {amount} neeche kar do
+decrease volume by {amount}
+lower the sound by {amount}
+
+[volume_set level={level}]
+volume {level} kar do
+volume {level} pe set karo
+awaaz {level} pe rakho
+sound ko {level} pe laga do
+set volume to {level}
+awaaz {level} kar de bhai
+volume ko {level} tak le aao
+volume at {level}
+mujhe volume {level} chahiye
+
+[volume_mute]
+mute karo
+awaaz band karo
+sound band kar do
+mute
+volume mute kar de
+laptop ko chup karao
+awaaz bilkul band kar do, meeting hai
+mute the sound
+teacher aa gayi, awaaz band kar
+silent kar do laptop
+sound off karo
+turn the sound off
+
+[brightness_up]
+brightness badhao
+screen ki light badha do
+screen thodi bright karo
+kuch dikh nahi raha, brightness badha de
+brightness up
+make the screen brighter
+dhoop mein screen nahi dikh rahi, light tez karo
+increase brightness
+roshni badhao screen ki
+screen dark lag rahi hai, thoda ujala karo
+
+[brightness_up amount={amount}]
+brightness {amount} badha do
+screen ki light {amount} badhao
+increase brightness by {amount}
+
+[brightness_down]
+brightness kam karo
+screen ki light kam kar do
+aankhon mein chubh rahi hai screen, brightness ghata
+brightness down
+dim the screen
+screen thodi dim karo
+light bahut tez hai screen ki, kam karo
+lower the brightness
+raat ho gayi, screen halki kar do
+brightness thodi neeche karo
+
+[brightness_down amount={amount}]
+brightness {amount} kam karo
+screen ki roshni {amount} ghata do
+reduce brightness by {amount}
+
+[brightness_set level={level}]
+brightness {level} kar do
+brightness {level} pe set karo
+screen ki light {level} pe rakho
+set brightness to {level}
+brightness ko {level} pe le aao
+screen brightness {level} please
+roshni {level} kar de screen ki
+
+[wifi_on]
+wifi on karo
+wifi chalu kar do
+net chala do
+internet on kar de
+turn on wifi
+wi-fi laga do
+wifi start karo yaar
+net chalu karo kaam hai
+connect karo wifi on karke
+enable wifi
+
+[wifi_off]
+wifi band karo
+wifi off kar do
+net band kar de
+turn off the wifi
+internet band karo padhna hai
+wi-fi hata do
+wifi ko off karo
+disable wifi
+net kaat do
+wifi band krdo bhai
+
+[bluetooth_on]
+bluetooth on karo
+bluetooth chalu kar do
+earbuds connect karne hain, bluetooth on kar
+turn on bluetooth
+bt on karo
+blutooth chala do
+enable bluetooth please
+bluetooth start kar de
+
+[bluetooth_off]
+bluetooth band karo
+bluetooth off kar do
+turn bluetooth off
+bt band kar de
+blutooth hata do
+disable bluetooth
+bluetooth ko band kr
+headphone ka kaam ho gaya, bluetooth off karo
+
+[hotspot_on]
+hotspot on karo
+hotspot chalu kar do
+phone mein net dena hai, hotspot on kar
+turn on the hotspot
+laptop ka hotspot chala do
+start mobile hotspot
+hotspot laga de yaar
+laptop se net share karo
+hotspot khol do
+
+[hotspot_off]
+hotspot band karo
+hotspot off kar do
+turn off hotspot
+sab mera net kha rahe hain, hotspot band kar
+net share karna band karo
+stop the hotspot
+hotspot hata do
+hotspot ko off kar de
+
+[open_app app={app}]
+{app} kholo
+{app} khol do
+{app} chala do
+{app} open karo
+open {app}
+{app} chalu kar de
+zara {app} khol na
+launch {app}
+mujhe {app} chahiye, khol do
+{app} start karo bhai
+please open {app} for me
+{app} laga do
+{app} pe kaam karna hai, open kar de
+ek baar {app} khol dena
+khol {app}
+{app} on karo
+
+[open_app app={app1} ; open_app app={app2}]
+{app1} aur {app2} khol do
+open {app1} and {app2}
+{app1} kholo aur saath mein {app2} bhi
+{app1} ke baad {app2} khol dena
+
+[close_app app={app}]
+{app} band karo
+{app} band kar do
+{app} ko band kar de
+{app} close karo
+close {app}
+{app} hata do screen se
+{app} ka kaam ho gaya, band kar do
+quit {app}
+{app} bahut ram kha raha hai, band kar
+exit {app} please
+{app} off kar do
+{app} khula hai, use band kar dena
+band kar {app}
+{app} kill kar do
+bas {app} band karo, baaki rehne do
+
+[close_app app={app1} ; close_app app={app2}]
+{app1} aur {app2} band karo
+close {app1} and {app2}
+{app1} band karo aur {app2} bhi
+
+[close_app app={app1} ; open_app app={app2}]
+{app1} band karke {app2} khol do
+{app1} hatao aur {app2} chalao
+close {app1} and open {app2}
+{app1} nahi chahiye, band karo, {app2} khol do
+
+[open_app app={app1} ; close_app app={app2}]
+{app1} khol do aur {app2} band kar do
+open {app1} then close {app2}
+
+[close_all_except apps={app}]
+{app} ke alawa sab band karo
+{app} chhod ke sab band kar do
+sirf {app} khula rakho, baaki sab band
+close everything except {app}
+{app} ko chhodkar baaki apps hata do
+bas {app} rehne do, baaki sab band kar de
+sab kuch band karo par {app} nahi
+keep only {app} open
+{app} ke siwa sab close karo
+
+[close_all_except apps={app1}, {app2}]
+{app1} aur {app2} ke alawa sab band karo
+{app1} aur {app2} chhod ke baaki sab band kar do
+close everything except {app1} and {app2}
+sirf {app1} aur {app2} rehne do, baaki hata do
+{app1} {app2} ko chhod ke sab close kar de
+
+[close_all_except apps={app1}, {app2}, {app3}]
+{app1}, {app2} aur {app3} ke alawa sab band kar do
+keep {app1}, {app2} and {app3}, close the rest
+
+[start_mode mode={mode}]
+{mode} mode chalu karo
+{mode} mode on kar do
+{mode} mode laga do
+start {mode} mode
+{mode} wala mode start karo
+ab {mode} karni hai, {mode} mode laga
+turn on {mode} mode
+{mode} mode mein daal do pc ko
+{mode} mode pe aa jao
+switch to {mode} mode
+
+[find_file description={description}]
+{description} dhundo
+{description} dhund ke do
+{description} kahan hai
+{description} nikalo
+meri {description} dhund do
+wo {description} khojo zara
+{description} nahi mil rahi, dhundh de
+{description} dikhao
+{description} kidhar rakhi hai maine
+{description} search karo
+find {description}
+yaar {description} chahiye, dhund na
+
+[find_file description={file_en}]
+find my {file_en}
+where is the {file_en}
+search for the {file_en}
+can you locate my {file_en}
+
+[resize_images files={images}]
+{images} chhoti karo
+{images} ka size kam kar do
+ye {images} chhoti kar de
+{images} bahut badi hain, chhota karo
+resize {images}
+{images} ko compress karke chhota kar do
+make the {images} smaller
+
+[resize_images files={images} size={size}]
+{images} ko {size} ka kar do
+{images} {size} mein resize karo
+{images} ka size {size} kar de
+resize the {images} to {size}
+{images} {size} tak chhoti karo
+
+[resize_images]
+inko chhota kar do size mein
+in sab ki image size ghata do
+
+[convert_images files={images} format={format}]
+{images} ko {format} mein badlo
+{images} {format} bana do
+{images} ko {format} mein convert kar do
+convert the {images} to {format}
+ye {images} {format} format mein chahiye
+{images} ka format {format} kar de
+save the {images} as {format}
+
+[convert_images format={format}]
+inko {format} mein convert karo
+sab {format} mein badal do
+convert these to {format}
+
+[zip_files files={things}]
+{things} zip kar do
+{things} ka zip bana do
+ye {things} zip karo
+{things} ko ek zip mein daal do
+zip the {things}
+{things} compress karke zip bana
+make a zip of the {things}
+{things} mail karni hain, zip bana de
+
+[zip_files]
+zip kar do inko
+in sabka zip banao
+zip these up
+
+[resize_images files={images} ; zip_files]
+{images} chhoti karke zip kar do
+ye {images} choti karke zip bana de
+{images} ka size kam karo phir zip kar dena
+resize the {images} and zip them
+{images} chhoti karo aur zip mein daal do
+
+[resize_images files={images} size={size} ; zip_files]
+{images} ko {size} ka karke zip kar do
+resize {images} to {size} then zip them
+
+[convert_images files={images} format={format} ; zip_files]
+{images} ko {format} mein badal ke zip karo
+convert the {images} to {format} and zip them
+{images} {format} banao aur phir zip kar do
+
+[resize_images files={images} ; convert_images format={format}]
+{images} chhoti karke {format} mein convert kar do
+{images} ka size ghatao aur {format} bana do
+
+[resize_images files={images} ; convert_images format={format} ; zip_files]
+{images} chhoti karo, {format} mein badlo aur zip kar do
+
+[clean_folder folder={folder}]
+{folder} saaf karo
+{folder} folder saaf kar do
+{folder} mein bahut kachra hai, clean kar de
+clean up my {folder}
+{folder} ko thoda saaf suthra karo
+{folder} clean karo
+{folder} folder ki safai kar do
+{folder} bikhra pada hai, theek kar de
+tidy up the {folder} folder
+{folder} se faltu cheezein hata do
+{folder} organize kar do
+
+[set_timer duration={duration}]
+{duration} ka timer lagao
+{duration} ka timer laga do
+timer laga {duration} ka
+set a timer for {duration}
+{duration} ka countdown shuru karo
+maggi bana raha hu, {duration} ka timer laga de
+timer start karo {duration} ka
+start a {duration} timer
+{duration} ka alarm timer set karna
+
+[set_reminder text={task_ne} when={when}]
+{when} {task_ne} ka yaad dilana
+{when} mujhe {task_ne} ki yaad dila dena
+{task_ne} ka reminder laga do {when}
+{when} {task_ne} ka reminder set karo
+mujhe {task_ne} ke liye {when} yaad dilao
+
+[set_reminder text={task_na} when={when}]
+yaad dilana {when} ki {task_na} hai
+{when} yaad dila dena, {task_na} hai
+bhai {when} bata dena ki {task_na} hai
+
+[set_reminder text={task_ne} when={clock}]
+{clock} {task_ne} ka yaad dila dena
+{task_ne} ka reminder {clock}
+
+[set_reminder text={task_en} when={when_en}]
+remind me to {task_en} {when_en}
+{when_en} remind me to {task_en}
+set a reminder to {task_en} {when_en}
+
+[set_reminder text={task_ne}]
+mujhe {task_ne} ka yaad dilana
+{task_ne} ka reminder laga de
+
+[set_reminder text={task_na}]
+yaad dilana ki {task_na} hai
+reminder laga do ki {task_na} hai
+
+[set_reminder text={task_en}]
+remind me to {task_en}
+
+[music_play]
+gaana chalao
+koi gaana laga do
+music chala do
+gaane bajao
+play some music
+bore ho raha hu, gaana chala de
+gaana phir se chalu karo
+resume the music
+play
+gaana start karo yaar
+kuch bajao na
+
+[music_play what={music}]
+{music} chalao
+{music} laga do
+{music} bajao
+play {music}
+{music} sunna hai
+{music} chala de yaar
+mood hai {music} ka, laga do
+{music} sunao
+put on {music}
+
+[music_pause]
+gaana band karo
+gaana roko
+music band kar do
+pause
+gaana pause kar do
+music rok de ek min
+stop the music
+koi aa gaya, gaana band kar
+song pause karo
+gaane band kar de ab
+pause the song please
+gaana bajana band karo
+
+[music_next]
+agla gaana
+next song
+gaana badlo
+ye gaana bakwas hai, agla lagao
+next
+skip karo ye gaana
+aage wala gaana chalao
+dusra gaana laga do
+skip this song
+play the next track
+
+[music_previous]
+pichla gaana
+previous song
+pehle wala gaana phir se lagao
+peeche wala gaana chalao
+wapas pichle gaane pe jao
+go back to the last song
+jo abhi khatam hua wo gaana dobara chala
+play the previous track
+
+[undo]
+undo karo
+wapas karo jo abhi kiya
+undo
+galti ho gayi, pehle jaisa kar do
+undo that
+jo kiya wo ulta kar do
+arre ye nahi karna tha, wapas le lo
+pehle jaisa kar de
+revert the last change
+last wala kaam undo kar do
+ye kya kar diya, wapas kar
+
+[volume_down ; brightness_down]
+awaaz aur brightness dono kam karo
+volume aur screen ki light kam kar do
+lower the volume and brightness
+
+[volume_up ; brightness_up]
+awaaz aur brightness dono badha do
+
+[wifi_off ; bluetooth_off]
+wifi aur bluetooth dono band karo
+turn off wifi and bluetooth
+
+[wifi_on ; bluetooth_on]
+wifi aur bluetooth on kar do
+
+[wifi_on ; open_app app={app}]
+wifi on karke {app} khol do
+net chalu karo aur {app} chala do
+
+[close_app app={app} ; shutdown]
+{app} band karke pc bhi band kar do
+close {app} and shut down the pc
+
+[music_pause ; shutdown when={when}]
+gaana band karo aur {when} pc band kar dena
+
+[music_pause ; sleep]
+gaana rok do aur laptop ko sula do
+
+[start_mode mode={mode} ; music_play what={music}]
+{mode} mode lagao aur {music} chala do
+start {mode} mode and play {music}
+
+[start_mode mode={mode} ; set_timer duration={duration}]
+{mode} mode on karo aur {duration} ka timer laga do
+
+[open_app app={app} ; volume_set level={level}]
+{app} kholo aur volume {level} kar do
+
+[close_all_except apps={app} ; volume_mute]
+{app} ke alawa sab band karo aur mute kar do
+
+[find_file description={description} ; zip_files]
+{description} dhund ke zip kar do
+
+[clean_folder folder={folder} ; restart]
+{folder} saaf karke pc restart kar do
+
+[set_timer duration={duration} ; music_play what={music}]
+{duration} ka timer lagao aur {music} chalao
+
+[clarify]
+band karo
+band kar do
+kholo
+chalu karo
+isko hata do
+kar do
+on karo
+off kar de
+wo wala kar do
+thoda kam karo
+badha do
+timer laga do
+volume set karo
+reminder laga do
+app khol do
+file dhundo
+turn it off
+open it
+band kar yaar
+sab band kar do
+convert kar do
+close it
+yaar wo kar do na
+start karo
+do the thing
+folder saaf karo
+mode change karo
+thoda aur
+set it to 50
+usko band kar dena
+ek kaam kar de mera
+{level} pe kar do
+
+[none]
+kya haal hai
+hello
+aaj bahut garmi hai
+tum kaun ho
+thank you
+mujhe bhook lagi hai
+pc band mat karna
+laptop off mat karo abhi
+{app} band mat karna
+{app} mat kholo
+gaana band mat karo, accha hai
+wifi band mat karna download chal raha hai
+don't shut down the pc
+don't close {app}
+restart mat karna kaam chal raha hai
+{folder} folder saaf mat karna
+kal exam hai yaar
+bharat ki rajdhani kya hai
+ek joke sunao
+pizza order kar do
+mummy ko call karo
+{app} kaisa app hai
+pc kal apne aap band ho gaya tha
+mera laptop bahut slow hai
+dukaan band ho gayi kya
+kal college band hai
+pankha band kar do
+light band karo kamre ki
+darwaza kholo
+tv band kar do
+ac on karo
+what's the weather today
+who won the match
+{app} better hai ya {app2}
+pc kitne ka aata hai
+wifi ka password kya hai
+bluetooth kaise kaam karta hai
+translate this to hindi
+ek email likh do
+screenshot le lo
+pc lock kar do
+achha theek hai
+haan sahi hai
+kya baat hai yaar
+maine {app} band kar diya
+gaana accha tha
+mujhe neend aa rahi hai
+dimaag band ho gaya mera
+python mein loop kaise likhte hain
+bag mein charger rakh diya kya
+phone ki battery kam hai
+maine kal {music} suna tha
+timer kaise lagate hain

@@ -1,0 +1,22 @@
+# Never commit models, run files, secrets or personal data
+.venv/
+models/
+runs/
+data/
+tools/
+personal/
+recordings/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.wav
+*.mp3
+*.m4a
+.env*
+*.token
+token.txt
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
