@@ -123,3 +123,13 @@ def test_seed_files_can_be_written_and_read_again(tmp_path):
     seeds = [Seed("chrome kholo", "open_app app=chrome"), Seed("hello", "none")]
     write(tmp_path / "x.txt", seeds, "Title\nMore")
     assert read(tmp_path / "x.txt") == seeds
+
+
+def test_batches_hold_every_example_once_and_waste_little():
+    lengths = [30 + i * 7 % 50 for i in range(1001)]
+    groups = data.batches(lengths, 16, "1-0")
+    assert sorted(i for group in groups for i in group) == list(range(1001))
+    assert len(groups) == 63 and sorted(map(len, groups))[:2] == [9, 16]
+    assert groups == data.batches(lengths, 16, "1-0") != data.batches(lengths, 16, "1-1")
+    padded = sum(max(lengths[i] for i in group) * len(group) for group in groups)
+    assert padded < 1.1 * sum(lengths)

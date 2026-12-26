@@ -21,6 +21,38 @@ def keep_awake(on: bool) -> None:
         ctypes.windll.kernel32.SetThreadExecutionState(continuous | (system_needed if on else 0))
 
 
+class _PowerThrottling(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_ulong) for name in ("version", "control", "state")]
+
+
+def full_speed() -> bool:
+    """Tells Windows not to slow this program down when its window is in the background.
+
+    Measured on an i5-12450H with an RTX 3050: 1.2 seconds an update instead of up to 1.8.
+    """
+    if os.name != "nt":
+        return False
+    windows = ctypes.windll.kernel32
+    windows.GetCurrentProcess.restype = ctypes.c_void_p
+    this = ctypes.c_void_p(windows.GetCurrentProcess())
+    wish = _PowerThrottling(1, 1, 0)  # control the CPU speed: no slowing down
+    return bool(windows.SetProcessInformation(this, 4, ctypes.byref(wish), ctypes.sizeof(wish)))
+
+
+def limit_cpu(percent: int) -> int | None:
+    """Keeps this program, and what it starts, on some of the CPU threads. None = no limit."""
+    total = os.cpu_count() or 1
+    count = max(1, round(total * percent / 100))
+    if count >= total or os.name != "nt":
+        return None
+    windows = ctypes.windll.kernel32
+    windows.GetCurrentProcess.restype = ctypes.c_void_p
+    windows.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    if not windows.SetProcessAffinityMask(windows.GetCurrentProcess(), (1 << count) - 1):
+        raise Trouble("Windows didn't accept the cpu limit in config.toml.")
+    return count
+
+
 def gpu(field: str) -> str | None:
     command = ["nvidia-smi", f"--query-gpu={field}", "--format=csv,noheader,nounits"]
     hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0)

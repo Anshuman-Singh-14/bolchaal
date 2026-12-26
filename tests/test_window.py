@@ -4,10 +4,13 @@ import json
 import time
 from pathlib import Path
 
+import pytest
 from training_tracker import LogFile, Series, read_status
 from training_tracker.app import describe
 from training_tracker.settings import START
 
+from bolchaal import cli
+from bolchaal.guard import Trouble
 from bolchaal.status import Progress, now
 
 SETTINGS = Path(__file__).parents[1] / "src" / "bolchaal" / "tracker.json"
@@ -42,3 +45,22 @@ def test_the_settings_use_known_options():
     wanted = json.loads(SETTINGS.read_text(encoding="utf-8"))
     assert set(wanted) <= set(START) | {"facts", "fields"}
     assert {graph["file"] for graph in wanted["graphs"]} == set(wanted["logs"])
+
+
+def test_the_installed_app_is_opened_with_your_own_settings(tmp_path, monkeypatch):
+    opened = []
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setattr(cli, "find_app", lambda: "app.exe")
+    monkeypatch.setattr(cli.subprocess, "Popen", opened.append)
+    cli.show_window(None)
+    mine = tmp_path / "personal" / "tracker.json"
+    assert opened == [["app.exe", str(mine)]] and json.loads(mine.read_text("utf-8"))["graphs"]
+    mine.write_text("{}")
+    cli.show_window(None)
+    assert mine.read_text() == "{}"  # never overwritten
+
+
+def test_without_the_app_it_says_where_to_get_it(monkeypatch):
+    monkeypatch.setattr(cli, "find_app", lambda: None)
+    with pytest.raises(Trouble, match="releases/latest"):
+        cli.show_window(None)

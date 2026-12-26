@@ -257,6 +257,22 @@ def same(text: str, steps: list[Step]) -> bool:
     return found == wanted
 
 
+def batches(lengths: list[int], size: int, seed: str) -> list[list[int]]:
+    """Every example once, in random groups of a similar length, so little is wasted on padding.
+
+    The same seed gives the same groups, so a stopped round can go on exactly.
+    """
+    dice = random.Random(seed)
+    order = list(range(len(lengths)))
+    dice.shuffle(order)
+    groups = []
+    for at in range(0, len(order), 16 * size):
+        near = sorted(order[at : at + 16 * size], key=lambda i: lengths[i])
+        groups += [near[i : i + size] for i in range(0, len(near), size)]
+    dice.shuffle(groups)
+    return groups
+
+
 # --- building the sets ---
 
 

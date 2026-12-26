@@ -13,9 +13,13 @@ fills_per_seed = 2      # how many filled-in versions of each seed the helper re
 rewrites = 5            # rewrites asked for each time
 extra_per_round = 800   # new examples for the weak types before each later round
 
+[limits]                # percent. Lower them to keep using the PC meanwhile. That makes it slower.
+gpu_memory = 100        # of the whole card, 50 to 100. For training, not for the helper model
+cpu = 100               # of the CPU threads, 10 to 100
+
 [heat]                  # GPU temperature in Celsius
-pause_at = 87
-resume_at = 75
+pause_at = 92           # 95 at most. From about 87 the card already slows itself down
+resume_at = 82
 
 # The presets, tried in order, one per round. After the last one it starts again.
 [[settings]]

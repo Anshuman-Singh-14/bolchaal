@@ -7,7 +7,6 @@ import gc
 import logging
 import math
 import os
-import random
 import shutil
 import time
 from collections.abc import Callable
@@ -26,7 +25,7 @@ from transformers.utils import logging as transformers_logging
 
 from bolchaal.actions import Step, from_json, to_json
 from bolchaal.config import BASE
-from bolchaal.data import Example
+from bolchaal.data import Example, batches
 from bolchaal.guard import Trouble
 from bolchaal.prompt import END, SYSTEM, chat
 
@@ -39,10 +38,14 @@ SMALL_BASE = BASE.with_name("base-4bit")
 PARTS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
 
 
+memory_percent = 100  # of the whole card, from config.toml
+
+
 def limit_memory() -> None:
     """Windows quietly spills into slow normal RAM. A limit gives a clear error instead."""
     free, total = torch.cuda.mem_get_info()
-    torch.cuda.set_per_process_memory_fraction(max(0.5, (free - 150e6) / total))
+    available = max(0.5, (free - 150e6) / total)
+    torch.cuda.set_per_process_memory_fraction(min(available, memory_percent / 100))
 
 
 def load_base():
@@ -191,7 +194,7 @@ def train(
         weight.data = weight.data.float()
     optimizer = torch.optim.AdamW(weights, lr=settings["learning_rate"], weight_decay=0.01)
     # Recomputes some steps instead of storing them. On 4 GB this is also the fastest way, because
-    # all 16 examples fit at once (measured: 1.2 seconds an update, against 3 in parts of 2).
+    # all 16 examples fit at once (measured: 1 second an update, against 3 in parts of 2).
     model.get_base_model().gradient_checkpointing_enable({"use_reentrant": False})
     model.enable_input_require_grads()
 
@@ -209,19 +212,17 @@ def train(
     def save() -> None:
         _save_checkpoint(folder, model, optimizer, step)
 
-    order: list[int] = []
-    order_epoch = -1
+    groups: list[list[int]] = []
+    groups_epoch = -1
     saved = time.monotonic()
     model.train()
     try:
         while step < total and not out_of_time():
             epoch = step // per_epoch
-            if epoch != order_epoch:  # the same shuffle every time, so resuming fits exactly
-                order = list(range(len(rows)))
-                random.Random(f"{seed}-{epoch}").shuffle(order)
-                order_epoch = epoch
-            at = (step % per_epoch) * BATCH
-            batch = [rows[i] for i in order[at : at + BATCH]]
+            if epoch != groups_epoch:
+                groups = batches([len(tokens) for tokens, _ in rows], BATCH, f"{seed}-{epoch}")
+                groups_epoch = epoch
+            batch = [rows[i] for i in groups[step % per_epoch]]
             speed = min((step + 1) / warmup, max(0.05, (total - step) / max(1, total - warmup)))
             for group in optimizer.param_groups:
                 group["lr"] = settings["learning_rate"] * min(1.0, speed)

@@ -15,7 +15,7 @@ from pathlib import Path
 from bolchaal import data, ollama, report
 from bolchaal.actions import from_json
 from bolchaal.config import BASE, HELPER, RUNS, SEEDS, Kind, load
-from bolchaal.guard import Heat, OnlyOne, Trouble, free_gb, keep_awake
+from bolchaal.guard import Heat, OnlyOne, Trouble, free_gb, full_speed, keep_awake, limit_cpu
 from bolchaal.prompt import SYSTEM, explained_system
 from bolchaal.score import Result, mark
 from bolchaal.seeds import Seed
@@ -87,6 +87,7 @@ def work(kind: Kind, job) -> bool:
         )
         with progress:
             keep_awake(True)
+            full_speed()
             try:
                 job(Loop(kind, config, state, progress))
                 return True
@@ -153,6 +154,7 @@ class Loop:
 
     def generate(self) -> None:
         self.check()
+        self.limit()
         examples = data.generate(self.kind, self.config, self.progress, self.heat)
         self.save()
         self.progress.update(state="stopped", eta_seconds=None, message="The data is ready.")
@@ -168,9 +170,18 @@ class Loop:
         if not ollama.has(HELPER) or not (BASE / "config.json").exists():
             raise Trouble("Some downloads are missing. Run: .\\bolchaal setup")
 
+    def limit(self) -> None:
+        """After check(), so an Ollama that was started there doesn't keep the limit for ever."""
+        ollama.threads = limit_cpu(self.config["limits"]["cpu"])
+        percent = self.config["limits"]["gpu_memory"]
+        if self.state.get("gpu_memory", 100) != percent:
+            self.state["memory"] = {"part": 16}  # find out again what fits
+        self.state["gpu_memory"] = percent
+
     def train(self) -> None:
         state, config, kind = self.state, self.config, self.kind
         self.check()
+        self.limit()
         if kind.practice:
             data.generate(kind, config, self.progress, self.heat)
         elif not reviewed(kind):
@@ -188,6 +199,8 @@ class Loop:
 
     def baseline(self) -> None:
         from bolchaal import model
+
+        model.memory_percent = self.config["limits"]["gpu_memory"]
 
         sets = {
             "validation": data.validation(self.kind, self.config),

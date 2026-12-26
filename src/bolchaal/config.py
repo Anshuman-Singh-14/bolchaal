@@ -4,6 +4,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from bolchaal.guard import Trouble
+
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "seeds"
 RUNS = ROOT / "runs"
@@ -56,4 +58,16 @@ def load(kind: Kind) -> dict:
     practice = config.pop("practice")
     if kind.practice:
         config |= practice
+    check(config)
     return config
+
+
+def check(config: dict) -> None:
+    """Refuses limits that could harm the PC or can't work."""
+    limits, heat = config["limits"], config["heat"]
+    if not 50 <= limits["gpu_memory"] <= 100:
+        raise Trouble("gpu_memory in config.toml must be from 50 to 100.")
+    if not 10 <= limits["cpu"] <= 100:
+        raise Trouble("cpu in config.toml must be from 10 to 100.")
+    if not heat["resume_at"] < heat["pause_at"] <= 95:
+        raise Trouble("In config.toml, pause_at can be 95 at most, and resume_at must be lower.")

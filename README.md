@@ -61,9 +61,12 @@ clean-up action costs 5 times as much as another mistake.
 
 **Add an action:** add a line in `src/bolchaal/actions.py`, then sentences in the three seed files.
 
-**Watch it:** `.\bolchaal window` in a second PowerShell shows the GPU, memory and temperature, and graphs
-of the training. It is a project of its own, [training-tracker](https://github.com/Anshuman-Singh-14/training-tracker),
-and works with any other training too.
+**Limits:** in `config.toml` you choose how much GPU memory and CPU it may use, and at which GPU temperature
+it pauses. Stop it with Ctrl+C, change them, and run the same command again: it continues.
+
+**Watch it:** install the [Training Tracker](https://github.com/Anshuman-Singh-14/training-tracker/releases/latest)
+app, then run `.\bolchaal window`. It shows the GPU, memory and temperature, and graphs of the training. It
+only reads, so you can open and close it at any time.
 
 **Progress files:** the trainer publishes its progress in `runs\current\`, see [docs/STATUS.md](docs/STATUS.md).
 

@@ -10,6 +10,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ADDRESS = "http://127.0.0.1:11434"
+threads: int | None = None  # CPU threads a model may use. None = Ollama chooses
 
 
 class OllamaProblem(Exception):
@@ -65,6 +66,8 @@ def has(model: str) -> bool:
 
 
 def ask(model: str, prompt: str, system: str | None = None, format=None, **options) -> str:
+    if threads:
+        options["num_thread"] = threads
     body = {"model": model, "prompt": prompt, "stream": False, "options": options}
     body["keep_alive"] = "5m"
     if system:

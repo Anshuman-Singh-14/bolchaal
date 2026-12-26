@@ -1,12 +1,14 @@
 """The whole loop with a pretend model, so no GPU is needed."""
 
 import json
+import os
+import subprocess
 import sys
 import types
 
 import pytest
 
-from bolchaal import data, guard, loop, ollama, report
+from bolchaal import config, data, guard, loop, ollama, report
 from bolchaal.actions import parse_short
 from bolchaal.config import Kind
 from bolchaal.data import Example
@@ -36,6 +38,7 @@ def pc(tmp_path, monkeypatch):
     monkeypatch.setattr(loop, "RUNS", tmp_path / "runs")
     config = {
         "target_score": 90, "max_hours": 1, "patience": 2, "max_rounds": 6, "min_free_gb": 0,
+        "limits": {"gpu_memory": 100, "cpu": 100},
         "heat": {"pause_at": 90, "resume_at": 80}, "settings": [{"rank": 1}, {"rank": 2}],
         "save_every": 1, "exam": 10, "validation": 30, "data": {},
     }  # fmt: skip
@@ -181,3 +184,54 @@ def test_the_report_fits_on_a_page():
     }  # fmt: skip
     text = report.text(Kind("real"), found, {"target_score": 90})
     assert len(text.splitlines()) < 55 and "RISKY" in text
+
+
+def test_the_limits_in_config_are_safe():
+    good = config.load(config.REAL)
+    config.load(config.PRACTICE)
+    for part, name, value in [
+        ("limits", "gpu_memory", 40), ("limits", "gpu_memory", 101), ("limits", "cpu", 0),
+        ("heat", "pause_at", 96), ("heat", "resume_at", good["heat"]["pause_at"]),
+    ]:  # fmt: skip
+        with pytest.raises(Trouble, match=name):
+            config.check(good | {part: good[part] | {name: value}})
+
+
+def test_another_memory_limit_starts_again_with_big_parts():
+    fake = types.SimpleNamespace(state={"memory": {"part": 4}})
+    for percent, part in [(100, 4), (60, 16), (60, 16), (100, 16)]:
+        fake.config = {"limits": {"cpu": 100, "gpu_memory": percent}}
+        loop.Loop.limit(fake)
+        assert fake.state["memory"]["part"] == part
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows only")
+def test_the_cpu_limit_also_holds_for_started_programs():
+    code = (
+        "import subprocess, sys; from bolchaal.guard import limit_cpu; print(limit_cpu(50));"
+        "count = 'import ctypes as c;"
+        "a, b = c.c_size_t(), c.c_size_t(); k = c.windll.kernel32;"
+        "k.GetCurrentProcess.restype = c.c_void_p;"
+        "k.GetProcessAffinityMask(c.c_void_p(k.GetCurrentProcess()), c.byref(a), c.byref(b));"
+        "print(a.value.bit_count())';"
+        "r = subprocess.run([sys.executable, '-c', count], capture_output=True, text=True);"
+        "print(r.stdout)"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    half = str(max(1, round(os.cpu_count() / 2)))
+    assert done.stdout.split() == [half, half], done.stderr
+    assert guard.limit_cpu(100) is None
+
+
+def test_the_helper_gets_the_cpu_limit(monkeypatch):
+    sent = []
+    monkeypatch.setattr(ollama, "call", lambda _, body: sent.append(body) or {"response": ""})
+    ollama.ask("m", "hello", seed=1)
+    monkeypatch.setattr(ollama, "threads", 6)
+    ollama.ask("m", "hello", seed=1)
+    assert [body["options"] for body in sent] == [{"seed": 1}, {"seed": 1, "num_thread": 6}]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows only")
+def test_windows_accepts_the_full_speed_wish():
+    assert guard.full_speed()

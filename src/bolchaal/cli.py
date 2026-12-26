@@ -2,6 +2,7 @@
 
 import argparse
 import shutil
+import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -133,15 +134,34 @@ def try_it(options) -> None:
         print(f"{line}\n    = {shown}" if options.file else f"  = {shown}")
 
 
-def show_window(_) -> None:
-    """Opens training-tracker with settings made for bolchaal. Yours are kept in personal/."""
-    from training_tracker import run
+APP_PAGE = "https://github.com/Anshuman-Singh-14/training-tracker/releases/latest"
 
+
+def find_app() -> str | None:
+    """The installed Training Tracker. Its installer tells Windows where it is."""
+    if sys.platform != "win32":
+        return None
+    import winreg
+
+    key = r"Software\Microsoft\Windows\CurrentVersion\App Paths\training-tracker.exe"
+    try:
+        path = winreg.QueryValue(winreg.HKEY_CURRENT_USER, key)
+    except OSError:
+        return None
+    return path if Path(path).is_file() else None
+
+
+def show_window(_) -> None:
+    """Opens the Training Tracker app with bolchaal's graphs. Your changes stay in personal/."""
+    app = find_app()
+    if app is None:
+        raise Trouble(f"The Training Tracker app isn't installed. Get it here:\n{APP_PAGE}")
     mine = ROOT / "personal" / "tracker.json"
     if not mine.exists():
         mine.parent.mkdir(exist_ok=True)
         shutil.copyfile(Path(__file__).with_name("tracker.json"), mine)
-    run(mine)
+    subprocess.Popen([app, str(mine)])  # goes on by itself, also when this terminal is closed
+    print("Training Tracker is open. Next time you can also open it from the Start menu.")
 
 
 def _size(path: Path) -> int:
@@ -229,7 +249,7 @@ def main() -> int:
     command = add("try", try_it, "type sentences and see the actions")
     command.add_argument("file", nargs="?", help="or read them from a text file")
     command.add_argument("--practice", action="store_true")
-    add("window", show_window, "show progress graphs and how busy the PC is")
+    add("window", show_window, "open the Training Tracker app with bolchaal's graphs")
     add("clean", clean, "delete temporary and practice files")
     add("upload", upload, "publish the finished model on Hugging Face (asks first)")
     add("download", download, "download the published model")
