@@ -176,6 +176,12 @@ def show_mistakes(_) -> None:
     diary.show()
 
 
+def learn_style(_) -> None:
+    from bolchaal import style
+
+    style.run()
+
+
 APP_PAGE = "https://github.com/Anshuman-Singh-14/training-tracker/releases/latest"
 
 
@@ -298,6 +304,7 @@ def commands() -> argparse.ArgumentParser:
     command.add_argument("file", nargs="?", help="or read them from a text file")
     command.add_argument("--practice", action="store_true")
     add("mistakes", show_mistakes, "show the answers you marked as wrong in try")
+    add("style", learn_style, "learn how you type from exported WhatsApp chats in personal")
     command = add("logs", show_logs, "list the detailed logs, or read one")
     command.add_argument("name", nargs="?", choices=list(logs.FILES))
     command.add_argument("--last", type=int, default=30, help="how many lines")

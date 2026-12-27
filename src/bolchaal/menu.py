@@ -31,6 +31,7 @@ MORE = {
     "6": ("Download the published model", ["download"]),
     "7": ("Show the answers I marked as wrong", ["mistakes"]),
     "8": ("Show the detailed logs", ["logs"]),
+    "9": ("Learn how I type from my WhatsApp chats", ["style"]),
 }
 AGAIN = """This puts the current data and training run aside and makes new data.
 That takes about an hour, and then the training starts from zero."""

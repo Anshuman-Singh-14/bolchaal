@@ -181,33 +181,50 @@ def unfill(text: str, seed: Seed, chosen: dict[str, str]) -> Seed | None:
     return Seed(text, seed.answer)
 
 
-def casual(text: str, rng: random.Random) -> str:
+def like_you(counts: dict[str, int] | None, rng: random.Random, chance: float = 0.7) -> str | None:
+    """One of your own habits, the frequent ones more often. Sometimes None, to keep variety."""
+    if counts and rng.random() < chance:
+        return rng.choices(list(counts), list(counts.values()))[0]
+    return None
+
+
+def casual(text: str, rng: random.Random, habits: dict | None = None) -> str:
+    if ending := like_you((habits or {}).get("endings"), rng):
+        text = DO.sub(lambda m: m[1] + ending.removeprefix("kar"), text)
     text = DO.sub(lambda m: rng.choice([f"{m[1]} de", f"{m[1]}de", m[1]]), text)
     text = re.sub(r"\b(hone|rehne|chalne) do\b", r"\1 de", text)
     return SHORTER.sub(lambda m: SHORT[m[1]], text)
 
 
-def respell(text: str, steps: list[Step], rng: random.Random) -> str:
-    """Change spellings, add small typos and filler words. Details are never touched."""
+def respell(text: str, steps: list[Step], rng: random.Random, habits: dict | None = None) -> str:
+    """Change spellings, add small typos and filler words. Details are never touched.
+
+    habits comes from style.py: how you type yourself.
+    """
+    habits = habits or {}
     kept = sorted(set(values(steps)), key=len, reverse=True)
     pattern = "|".join(rf"(?<!\w){re.escape(value)}(?!\w)" for value in kept)
     parts = re.split(f"({pattern})", text) if kept else [text]
     if rng.random() < 0.6 and not re.search(r"\baap\b", text):
-        parts = [part if part in kept else casual(part, rng) for part in parts]
-    out = [part if part in kept else _respell_words(part, rng) for part in parts]
+        parts = [part if part in kept else casual(part, rng, habits) for part in parts]
+    mine = habits.get("spellings", {})
+    out = [part if part in kept else _respell_words(part, rng, mine) for part in parts]
     text = "".join(out)
     if rng.random() < 0.25:
-        text = f"{rng.choice(BEFORE)} {text}"
+        text = f"{like_you(habits.get('before'), rng) or rng.choice(BEFORE)} {text}"
     if rng.random() < 0.15:
-        text = f"{text.rstrip('.?!')} {rng.choice(AFTER)}"
+        word = like_you(habits.get("after"), rng) or rng.choice(AFTER)
+        text = f"{text.rstrip('.?!')} {word}"
     if rng.random() < 0.1 and text[0].isalpha() and not text.startswith(tuple(kept) or ("\0",)):
         text = text[0].upper() + text[1:]
     return text
 
 
-def _respell_words(part: str, rng: random.Random) -> str:
+def _respell_words(part: str, rng: random.Random, mine: dict[str, dict[str, int]]) -> str:
     def change(match: re.Match) -> str:
         word = match[0]
+        if yours := like_you(mine.get(word), rng, 0.5):
+            return yours
         if word in VARIANTS and rng.random() < 0.25:
             return rng.choice(VARIANTS[word])
         if len(word) >= 5 and rng.random() < 0.05:
@@ -476,6 +493,7 @@ def mix(
     rng: random.Random,
     source: str,
     avoid: set[str] = frozenset(),
+    habits: dict | None = None,
 ) -> list[Example]:
     """Draws examples until there are enough, spread over all kinds of answers."""
     groups: dict[str, list[Seed | Example]] = {}
@@ -500,11 +518,17 @@ def mix(
             where = source
         else:
             text, steps, where = item.text, item.steps, item.source
-        text = respell(text, steps, rng)
+        text = respell(text, steps, rng, habits)
         if text.lower() not in seen and not blocked.has(text):
             seen.add(text.lower())
             found.append(Example(text, steps, where))
     return found
+
+
+def your_habits(kind: Kind) -> dict | None:
+    from bolchaal import style  # style.py needs the spellings above
+
+    return None if kind.practice else style.load()
 
 
 def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
@@ -524,7 +548,8 @@ def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
         jobs, kind.data / "rewrites.jsonl", sizes["rewrites"], _step(progress, heat)
     )
     rewritten = with_slots(jobs, done)
-    examples = mix(seeds, rewritten, slots, sizes["examples"], random.Random(3), "seed")
+    rng, habits = random.Random(3), your_habits(kind)
+    examples = mix(seeds, rewritten, slots, sizes["examples"], rng, "seed", habits=habits)
     save(path, examples)
     progress.event("metric", name="training_examples", value=len(examples))
     ollama.unload()
@@ -558,7 +583,9 @@ def generate_extra(
     )
     rewritten = with_slots(jobs, done)
     avoid = {example.text.lower() for example in old}
-    found = mix(seeds, rewritten, slots, sizes["extra_per_round"], rng, "extra", avoid)
+    found = mix(
+        seeds, rewritten, slots, sizes["extra_per_round"], rng, "extra", avoid, your_habits(kind)
+    )
     save(path, found)
     ollama.unload()
     return found
