@@ -11,6 +11,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from bolchaal import logs
+
 log = logging.getLogger("bolchaal")
 
 STATES = ("running", "paused", "finished", "failed", "stopped")
@@ -117,6 +119,10 @@ class Progress:
 
     def event(self, type: str, name=None, value=None, message=None) -> None:
         assert type in EVENT_TYPES
+        if name != "train_loss":  # every step is in the training log already
+            level = type if type in ("warning", "error") else "info"
+            now_at = {"round": self._data["round"], "step": self._data["step"]}
+            logs.channel("run").log(level, f"{type}.{name}", message, value=value, **now_at)
         line = {
             "time": now(),
             "type": type,

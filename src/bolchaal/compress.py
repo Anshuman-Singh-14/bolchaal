@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 from urllib.request import urlopen
 
-from bolchaal import ollama
+from bolchaal import logs, ollama
 from bolchaal.config import TOOLS, Kind
 from bolchaal.guard import Trouble
 from bolchaal.prompt import modelfile
@@ -64,7 +64,8 @@ def compress(kind: Kind, adapter: Path, size: str, on_step) -> Path:
     small = final / f"{kind.model_name}.gguf"
     if not full.exists():
         shutil.rmtree(work, ignore_errors=True)
-        model.merge(adapter, work)
+        with logs.channel("compress").span("merge", level="info"):
+            model.merge(adapter, work)
         on_step(1)
         half = kind.models / "full.part.gguf"
         _run(sys.executable, CONVERT, work, "--outfile", half, "--outtype", "bf16")
@@ -74,6 +75,7 @@ def compress(kind: Kind, adapter: Path, size: str, on_step) -> Path:
     half = final / "part.gguf"
     _run(QUANTIZE, full, half, size)
     half.replace(small)
+    logs.channel("compress").info("made", size=size, mb=round(small.stat().st_size / 1e6))
     on_step(3)
     (final / "Modelfile").write_text(modelfile(small.name), encoding="utf-8", newline="\n")
     ollama.run("create", kind.model_name, "-f", "Modelfile", folder=final)
@@ -82,7 +84,8 @@ def compress(kind: Kind, adapter: Path, size: str, on_step) -> Path:
 
 
 def _run(*command) -> None:
-    done = subprocess.run([str(part) for part in command], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")  # fmt: skip
+    with logs.channel("compress").span("tool", level="info", name=Path(str(command[0])).name):
+        done = subprocess.run([str(part) for part in command], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")  # fmt: skip
     if done.returncode:
         raise RuntimeError(f"{Path(str(command[0])).name} failed:\n{done.stderr[-2000:]}")

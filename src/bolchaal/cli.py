@@ -1,4 +1,4 @@
-"""The commands. Run  .\\bolchaal  to see them."""
+"""The commands. Run  .\\bolchaal  for the menu, or  .\\bolchaal --help  for the list."""
 
 import argparse
 import shutil
@@ -8,7 +8,7 @@ import time
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from bolchaal import ollama
+from bolchaal import logs, ollama
 from bolchaal.actions import from_json, to_short
 from bolchaal.config import (
     BASE,
@@ -130,17 +130,50 @@ def try_it(options) -> None:
     ollama.start()
     if not ollama.has(kind.model_name):
         raise Trouble("There is no finished model yet. Train one, or run: .\\bolchaal download")
+    from bolchaal.diary import Diary
+
+    diary = None if kind.practice else Diary()
     if options.file:
         lines = Path(options.file).read_text(encoding="utf-8").splitlines()
     else:
-        print("Type a command. Nothing is carried out or saved. Empty line = stop.")
+        print("Type a command. Nothing is carried out. Type x if the last answer was wrong.")
+        print("Empty line = stop. What you type is saved only on this PC, in personal\\logs.")
         lines = iter(lambda: input("\n> ").strip(), "")
+    last = None
     for line in lines:
-        if not line.strip():
+        line = line.strip()
+        if not line:
             continue
-        steps = from_json(ollama.ask(kind.model_name, line.strip()))
+        if line.lower() == "x" and not options.file:
+            if not last:
+                print("  There is no answer to mark yet.")
+            elif diary:
+                diary.wrong(
+                    *last, input("  What should it do? (Enter = skip) ").strip(), kind.model_name
+                )
+                print("  Noted.")
+            last = None
+            continue
+        began = time.perf_counter()
+        steps = from_json(ollama.ask(kind.model_name, line))
+        took = round((time.perf_counter() - began) * 1000)
         shown = to_short(steps) if steps else "(broken answer)"
         print(f"{line}\n    = {shown}" if options.file else f"  = {shown}")
+        last = (line, shown)
+        if diary:
+            diary.answer(*last, kind.model_name, took)
+    if diary:
+        diary.close()
+
+
+def show_logs(options) -> None:
+    logs.show(options.name, options.last)
+
+
+def show_mistakes(_) -> None:
+    from bolchaal import diary
+
+    diary.show()
 
 
 APP_PAGE = "https://github.com/Anshuman-Singh-14/training-tracker/releases/latest"
@@ -242,12 +275,12 @@ def download(_) -> None:
     print("Ready. Try it: .\\bolchaal try")
 
 
-def main() -> int:
+def commands() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bolchaal", description="Hinglish commands to actions.")
-    commands = parser.add_subparsers(required=True, metavar="command")
+    every = parser.add_subparsers(required=True, metavar="command")
 
     def add(name: str, job, help: str):
-        command = commands.add_parser(name, help=help)
+        command = every.add_parser(name, help=help)
         command.set_defaults(job=job)
         return command
 
@@ -264,15 +297,29 @@ def main() -> int:
     command = add("try", try_it, "type sentences and see the actions")
     command.add_argument("file", nargs="?", help="or read them from a text file")
     command.add_argument("--practice", action="store_true")
+    add("mistakes", show_mistakes, "show the answers you marked as wrong in try")
+    command = add("logs", show_logs, "list the detailed logs, or read one")
+    command.add_argument("name", nargs="?", choices=list(logs.FILES))
+    command.add_argument("--last", type=int, default=30, help="how many lines")
     command = add("limits", set_limits, "choose how much of the PC training may use")
     command.add_argument("choice", nargs="?", choices=["study", "full", "own"])
     add("window", show_window, "open the Training Tracker app with bolchaal's graphs")
     add("clean", clean, "delete temporary and practice files")
     add("upload", upload, "publish the finished model on Hugging Face (asks first)")
     add("download", download, "download the published model")
-    options = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    if len(sys.argv) == 1:
+        from bolchaal import menu
+
+        menu.menu()
+        return 0
+    options = commands().parse_args()
     try:
-        return 1 if options.job(options) is False else 0
+        with logs.command(sys.argv[1]):
+            return 1 if options.job(options) is False else 0
     except (Trouble, ollama.OllamaProblem) as problem:
         print(f"\n{problem}")
         return 1

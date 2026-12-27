@@ -9,9 +9,10 @@ description = "Fine-tunes a small language model to turn Hinglish commands into 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-# Only for reading the GPU temperature. The window is an app of its own. Needs only Python too.
+# training-tracker reads the GPU temperature, logloom saves what you try. Both need only Python.
 dependencies = [
     "training-tracker @ git+https://github.com/Anshuman-Singh-14/training-tracker@v0.2.0",
+    "logloom @ git+https://github.com/Anshuman-Singh-14/logloom@v1.0.0",
 ]
 
 [project.optional-dependencies]

@@ -12,7 +12,7 @@ import uuid
 from dataclasses import asdict
 from pathlib import Path
 
-from bolchaal import data, ollama, report
+from bolchaal import data, logs, ollama, report
 from bolchaal.actions import from_json
 from bolchaal.config import BASE, HELPER, RUNS, SEEDS, Kind, load
 from bolchaal.guard import Heat, OnlyOne, Trouble, free_gb, full_speed, keep_awake, limit_cpu
@@ -85,7 +85,9 @@ def work(kind: Kind, job) -> bool:
             target_score=config["target_score"],
             best_score=best and best["result"]["score"],
         )
-        with progress:
+        with logs.recording(RUNS / "logs", state["run_id"]), progress:
+            settings = {name: config[name] for name in ("limits", "heat", "data")}
+            logs.channel("run").info("opened", kind=kind.name, job=job.__name__, **settings)
             keep_awake(True)
             full_speed()
             try:
@@ -108,6 +110,7 @@ def work(kind: Kind, job) -> bool:
                 print(f"\nProblem: {simple}\nDetails are in {kind.run / 'bolchaal.log'}")
                 print("Finished rounds are saved. Run the same command to go on.")
             finally:
+                logs.channel("run").info("closed", active_seconds=state["active_seconds"])
                 keep_awake(False)
                 state.save()
                 logging.getLogger().removeHandler(handler)
@@ -143,7 +146,10 @@ class Loop:
     def score(self, stage: str, message: str, seeds: list[Seed], ask) -> Result:
         self.progress.stage(stage, message, len(seeds))
         texts = [seed.text for seed in seeds]
-        return mark(texts, [seed.steps for seed in seeds], ask(texts))
+        with logs.channel("scores").span(stage, level="info", what=message) as found:
+            result = mark(texts, [seed.steps for seed in seeds], ask(texts))
+            found.update(result.summary())
+        return result
 
     def publish(self, name: str, result: Result) -> None:
         self.progress.event("metric", name=name, value=result.score)

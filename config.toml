@@ -18,8 +18,8 @@ gpu_memory = 75         # of the whole card, 50 to 100. For training, not for th
 cpu = 50                # of the CPU threads, 10 to 100
 
 [heat]                  # GPU temperature in Celsius
-pause_at = 92           # 95 at most. From about 87 the card already slows itself down
-resume_at = 82
+pause_at = 90           # 95 at most. From about 87 the card already slows itself down
+resume_at = 80
 
 # The presets, tried in order, one per round. After the last one it starts again.
 [[settings]]

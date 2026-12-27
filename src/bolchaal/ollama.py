@@ -9,6 +9,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from bolchaal import logs
+
 ADDRESS = "http://127.0.0.1:11434"
 threads: int | None = None  # CPU threads a model may use. None = Ollama chooses
 
@@ -74,7 +76,14 @@ def ask(model: str, prompt: str, system: str | None = None, format=None, **optio
         body["system"] = system
     if format:
         body["format"] = format
-    return call("/api/generate", body)["response"]
+    reply = call("/api/generate", body)
+    times = {
+        name.replace("duration", "ms"): round(reply.get(name, 0) / 1e6)
+        for name in ("total_duration", "load_duration", "prompt_eval_duration", "eval_duration")
+    }
+    tokens = {"tokens_in": reply.get("prompt_eval_count"), "tokens_out": reply.get("eval_count")}
+    logs.channel("ollama").info("asked", model=model, **times, **tokens)
+    return reply["response"]
 
 
 def unload() -> None:

@@ -46,6 +46,9 @@ uv pip install -e ".[train,dev]"
 `generate --again` starts over with new data. The old run and data go to `runs\archive`, and the best
 version to `models\saved`. `clean` deletes temporary files. `upload` publishes the model on Hugging Face, after asking.
 
+**Or use the menu:** `.\bolchaal` without a command, or a double-click on `bolchaal.cmd`, shows everything
+as numbers and marks the next step.
+
 ## How it works
 
 1. `seeds/train.txt` has hand-made sentences with their answers. A local helper model rewrites them.
@@ -71,6 +74,14 @@ app, then run `.\bolchaal window`. It shows the GPU, memory and temperature, and
 only reads, so you can open and close it at any time.
 
 **Progress files:** the trainer publishes its progress in `runs\current\`, see [docs/STATUS.md](docs/STATUS.md).
+
+**What you try is remembered:** `try` saves your commands and the answers with
+[logloom](https://github.com/Anshuman-Singh-14/logloom) in `personal\logs\`, on your PC only. Type `x` after a
+wrong answer to mark it, and see them all with `.\bolchaal mistakes`.
+
+**Detailed logs** are in `runs\logs\`, one file for each purpose: every training step, score, rewrite, pause,
+the PC's health and more. `.\bolchaal logs` lists them and `.\bolchaal logs training` reads one. All warnings
+and errors are also in `problems.log`. They stay on your PC.
 
 **Private commands** belong in `personal\`, which git ignores: `.\bolchaal try personal\mine.txt`
 

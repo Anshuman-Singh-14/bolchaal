@@ -23,6 +23,7 @@ from safetensors.torch import load_file
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from transformers.utils import logging as transformers_logging
 
+from bolchaal import logs
 from bolchaal.actions import Step, from_json, to_json
 from bolchaal.config import BASE
 from bolchaal.data import Example, batches
@@ -212,6 +213,8 @@ def train(
     def save() -> None:
         _save_checkpoint(folder, model, optimizer, step)
 
+    steps = logs.channel("training").bind(round=seed)
+    steps.info("begins", settings=settings, examples=len(rows), from_step=step, total=total)
     groups: list[list[int]] = []
     groups_epoch = -1
     saved = time.monotonic()
@@ -226,13 +229,26 @@ def train(
             speed = min((step + 1) / warmup, max(0.05, (total - step) / max(1, total - warmup)))
             for group in optimizer.param_groups:
                 group["lr"] = settings["learning_rate"] * min(1.0, speed)
+            began = time.perf_counter()
             loss = _update(model, optimizer, weights, batch, memory, progress, save_state)
             step += 1
+            steps.info(
+                "step",
+                step=step,
+                epoch=epoch + 1,
+                loss=round(loss, 5),
+                learning_rate=optimizer.param_groups[0]["lr"],
+                ms=round((time.perf_counter() - began) * 1000),
+                tokens=sum(len(tokens) for tokens, _ in batch),
+                part=memory["part"],
+                gpu_peak_mb=torch.cuda.max_memory_allocated() // 2**20,
+            )
             progress.step(step, f"loss {loss:.3f}")
             if step % 10 == 0 or step == total:
                 progress.event("metric", name="train_loss", value=round(loss, 4))
             if time.monotonic() - saved > save_every:
-                save()
+                with steps.span("checkpoint", level="info", step=step):
+                    save()
                 saved = time.monotonic()
             heat.check()
     except KeyboardInterrupt:

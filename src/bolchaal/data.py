@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple
 
-from bolchaal import ollama
+from bolchaal import logs, ollama
 from bolchaal.actions import ACTIONS, BY_NAME, Step, to_json
 from bolchaal.config import HELPER, SEEDS, Kind
 from bolchaal.seeds import NearCopies, Seed, read, read_slots
@@ -271,14 +271,23 @@ CHECK = "\n".join(
 
 def rewrites(text: str, steps: list[Step], count: int, seed: int) -> list[str]:
     """Ask the helper for new ways to say it, and keep only those that still mean the same."""
-    kept = values(steps)
-    keep = "Copy these words exactly: " + ", ".join(f'"{v}"' for v in kept) if kept else ""
+    exact = values(steps)
+    keep = "Copy these words exactly: " + ", ".join(f'"{v}"' for v in exact) if exact else ""
     style = STYLES[seed % len(STYLES)]
     prompt = REWRITE.format(count=count, style=style, keep=keep, text=text, meaning=to_json(steps))
     reply = ollama.ask(HELPER, prompt, temperature=0.9, seed=seed, num_predict=250, num_ctx=2048)
     texts = [re.sub(r"^\W*(\w[.)]\s+)?", "", line).strip(" \"'") for line in reply.splitlines()]
     texts = list(dict.fromkeys(texts))[:count]
-    return [t for t in texts if looks_right(t, text, steps) and same(t, steps)]
+    kept, dropped = [], {}
+    for new in texts:
+        if not looks_right(new, text, steps):
+            dropped[new] = "looks wrong"
+        elif not same(new, steps):
+            dropped[new] = "other meaning"
+        else:
+            kept.append(new)
+    logs.channel("data").info("rewritten", text=text, steps=steps, kept=kept, dropped=dropped)
+    return kept
 
 
 def looks_right(new: str, old: str, steps: list[Step]) -> bool:
