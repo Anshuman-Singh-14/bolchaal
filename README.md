@@ -43,7 +43,8 @@ uv pip install -e ".[train,dev]"
 .\bolchaal try
 ```
 
-`clean` deletes temporary files. `upload` publishes the model on Hugging Face, after asking.
+`generate --again` starts over with new data. The old run and data go to `runs\archive`, and the best
+version to `models\saved`. `clean` deletes temporary files. `upload` publishes the model on Hugging Face, after asking.
 
 ## How it works
 
@@ -61,8 +62,9 @@ clean-up action costs 5 times as much as another mistake.
 
 **Add an action:** add a line in `src/bolchaal/actions.py`, then sentences in the three seed files.
 
-**Limits:** in `config.toml` you choose how much GPU memory and CPU it may use, and at which GPU temperature
-it pauses. Stop it with Ctrl+C, change them, and run the same command again: it continues.
+**Limits:** run `.\bolchaal limits` to choose how much GPU memory and CPU it may use, and at which GPU
+temperature it pauses. `.\bolchaal limits study` leaves room for a browser, `.\bolchaal limits full` is the
+fastest. Stop the training with Ctrl+C and run it again to use the new limits: it continues.
 
 **Watch it:** install the [Training Tracker](https://github.com/Anshuman-Singh-14/training-tracker/releases/latest)
 app, then run `.\bolchaal window`. It shows the GPU, memory and temperature, and graphs of the training. It

@@ -15,7 +15,7 @@
       "file": "../runs/current/events.jsonl",
       "names": ["baseline_validation_score", "validation_score"],
       "max": 100,
-      "target": 90
+      "target": 95
     },
     {
       "title": "Training loss (lower is better)",

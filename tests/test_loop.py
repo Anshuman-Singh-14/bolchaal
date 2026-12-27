@@ -5,10 +5,11 @@ import os
 import subprocess
 import sys
 import types
+from types import SimpleNamespace
 
 import pytest
 
-from bolchaal import config, data, guard, loop, ollama, report
+from bolchaal import cli, config, data, guard, loop, ollama, report
 from bolchaal.actions import parse_short
 from bolchaal.config import Kind
 from bolchaal.data import Example
@@ -137,7 +138,7 @@ def test_real_training_needs_a_review(pc, monkeypatch):
     data.save(real.data / "train.jsonl", [Example("undo", parse_short("undo"), "seed")])
     assert not loop.reviewed(real)
     assert not loop.work(real, loop.Loop.train)
-    assert "Review" in state(types.SimpleNamespace(kind=real))["errors"][0]
+    assert "Review" in state(SimpleNamespace(kind=real))["errors"][0]
     exam = data.fingerprint([loop.SEEDS / "exam.txt"])
     sample = data.fingerprint([real.data / "train.jsonl"])
     (real.data / "reviewed.json").write_text(json.dumps({"exam": exam, "sample": sample}))
@@ -149,7 +150,7 @@ def test_real_training_needs_a_review(pc, monkeypatch):
 def test_low_disk_space_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(loop, "free_gb", lambda _: 3)
     monkeypatch.setattr(loop, "RUNS", tmp_path)
-    fake = types.SimpleNamespace(config={"min_free_gb": 15}, progress=types.SimpleNamespace(
+    fake = SimpleNamespace(config={"min_free_gb": 15}, progress=SimpleNamespace(
         stage=lambda *_: None))  # fmt: skip
     with pytest.raises(Trouble, match="disk"):
         loop.Loop.check(fake)
@@ -157,14 +158,14 @@ def test_low_disk_space_is_refused(tmp_path, monkeypatch):
 
 def test_waits_while_the_gpu_is_hot():
     said, temperatures = [], iter([90, 85, 70])
-    fake = types.SimpleNamespace(pause=said.append, unpause=lambda: said.append("on"))
+    fake = SimpleNamespace(pause=said.append, unpause=lambda: said.append("on"))
     Heat(87, 75, fake, read=lambda: next(temperatures), sleep=lambda _: None).check()
     assert len(said) == 2 and said[1] == "on"
 
 
 @pytest.mark.parametrize("said, read", [("41", 41), ("41.19", 41), ("[N/A]", None), (None, None)])
 def test_reads_every_way_a_driver_writes_the_temperature(monkeypatch, said, read):
-    direct = types.SimpleNamespace(temperature=lambda: None)
+    direct = SimpleNamespace(temperature=lambda: None)
     monkeypatch.setattr(guard, "_card", direct)
     monkeypatch.setattr(guard, "gpu", lambda _: said)
     assert guard.temperature() == read
@@ -198,7 +199,7 @@ def test_the_limits_in_config_are_safe():
 
 
 def test_another_memory_limit_starts_again_with_big_parts():
-    fake = types.SimpleNamespace(state={"memory": {"part": 4}})
+    fake = SimpleNamespace(state={"memory": {"part": 4}})
     for percent, part in [(100, 4), (60, 16), (60, 16), (100, 16)]:
         fake.config = {"limits": {"cpu": 100, "gpu_memory": percent}}
         loop.Loop.limit(fake)
@@ -235,3 +236,33 @@ def test_the_helper_gets_the_cpu_limit(monkeypatch):
 @pytest.mark.skipif(os.name != "nt", reason="Windows only")
 def test_windows_accepts_the_full_speed_wish():
     assert guard.full_speed()
+
+
+def test_starting_again_keeps_the_best_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(loop, "RUNS", tmp_path / "runs")
+    state = loop.State(config.REAL.run / "state.json")
+    state.update(run_id="real-1", best_round=2)
+    state.save()
+    for number in (2, 3):
+        folder = config.REAL.models / f"round-{number}" / "adapter"
+        folder.mkdir(parents=True)
+        (folder / "x").write_text(str(number))
+    config.REAL.data.mkdir(parents=True)
+    (config.REAL.data / "train.jsonl").write_text("old")
+    monkeypatch.setattr(cli, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(loop, "work", lambda *_: True)
+    state["rounds"] = [{"round": 2}]
+    state.save()
+
+    monkeypatch.setattr("builtins.input", lambda _: "no")
+    cli.generate(SimpleNamespace(again=True))
+    assert (config.REAL.data / "train.jsonl").exists()
+
+    monkeypatch.setattr("builtins.input", lambda _: "yes")
+    cli.generate(SimpleNamespace(again=True))
+    saved = tmp_path / "models" / "saved" / "real-1-round-2" / "adapter" / "x"
+    assert saved.read_text() == "2"
+    assert not config.REAL.data.exists() and not list(config.REAL.models.glob("round-*"))
+    assert len(list((tmp_path / "runs" / "archive").iterdir())) == 2

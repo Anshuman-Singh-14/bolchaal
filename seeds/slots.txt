@@ -5,6 +5,17 @@ chrome, whatsapp, vs code, spotify, discord, steam, telegram, notepad, word, exc
 firefox, edge, brave, vlc, zoom, teams, obs, photoshop, figma, calculator, paint, file explorer
 settings, valorant, minecraft, gta, postman, android studio, pycharm, notion, canva, youtube
 instagram, gmail, blender, task manager, cmd, epic games, netflix, premiere pro, github desktop
+gimp, krita, inkscape, illustrator, after effects, lightroom, capcut, filmora, clip studio
+sublime text, intellij, eclipse, cursor, github, docker desktop, mysql workbench, matlab, arduino ide
+jupyter notebook, unity, unreal engine, godot, roblox studio, fusion 360, autocad, sketchup
+opera, opera gx, tor browser, outlook, onenote, onedrive, google drive, google meet, google maps
+google docs, google sheets, signal, skype, reddit, linkedin, twitter, facebook, pinterest, snapchat
+amazon, flipkart, prime video, hotstar, jio cinema, youtube music, amazon music, gaana app, itunes
+pubg, free fire, counter strike, fortnite, apex legends, rocket league, genshin impact, fifa
+need for speed, elden ring, league of legends, among us, roblox, xbox app, riot client, ea app
+snipping tool, sticky notes, control panel, device manager, powershell, terminal, sound recorder
+camera, clock, calendar, photos app, media player, winrar, 7zip, utorrent, qbittorrent, anydesk
+team viewer, acrobat reader, wps office, libre office, chatgpt, duolingo, khan academy, coursera
 
 [delay]
 10 min baad, 5 minute baad, 20 min mein, aadhe ghante baad, aadhe ghante mein, 1 ghante baad
@@ -16,25 +27,36 @@ dedh ghante baad, after 30 mins
 raat 11 baje, 11 baje, raat ko 12 baje, subah 6 baje, sham 7 baje, kal subah 8 baje, 10:30 pe
 at 11 pm, 12:30 baje, at midnight, aaj raat 2 baje, saade 10 baje, dopahar 3 baje, 9 pm ko
 at 7:15, kal sham ko, paune 9 baje, 1 baje raat ko
+kal sham 6 baje, kal dopahar 1 baje, kal raat 9 baje, parso subah 10 baje, aaj sham 4 baje, somvar ko 11 baje, sunday subah 9 baje
+shukravar sham 7 baje, subah 6:30 baje, raat 8:15 baje, sawa 4 baje, dopahar 12 baje, at 5 pm, at 6:45 am, kal subah jaldi, 14 tarikh ko
 
 [when]
 10 min baad, raat 11 baje, 2 ghante baad, 11:30 pe, aadhe ghante mein, raat ko 1 baje, 20 min baad
 ek ghante baad, 12 baje, 5 min mein, saade 11 baje, 40 minute baad, sham 6 baje, 3 ghante baad
 subah 5 baje, 15 minute mein, 25 min baad, dedh ghante baad
+7 min baad, 50 min baad, 4 ghante baad, 12 minute mein, sawa 8 baje, paune 6 baje, raat 9:45 pe, subah 4 baje, kal subah 7 baje
+kal raat 10 baje, aaj sham 5:30 baje, aaj raat 12:15 pe, 10 baje ke baad, dhai ghante baad, 2 min mein, 35 minute baad, dopahar 1 baje
 
 [when_en]
 in 10 minutes, at 11 pm, after 2 hours, in half an hour, at midnight, in 45 mins, at 6:30
 after 20 minutes, tomorrow at 9 am, tonight at 10, in an hour, at 7 in the evening
+in 5 mins, in 90 minutes, after 3 hours, at 8:45 pm, at noon, tomorrow morning at 6, on friday at 5 pm, after 15 mins
+at 1 am, in two hours, tonight at 11:30, by 9 pm
 
 [amount]
 10, 20, 5, 15, 30, 10%, 20%, 25%, 2, 40
+3, 8, 12, 25, 35, 50, 5%, 15%, 30%, 40%, 50%, 1
 
 [level]
 50, 30, 70, 100, 20, 80%, 50%, 45, 10%, 60, 25, 35%, 90, 15, full, 40%, 65
+5, 12, 18, 22, 33, 42, 48, 55%, 64, 72, 77, 85, 88%, 95, 5%, 30%, 70%, 90%, 100%, zero
 
 [mode]
 padhai, gaming, hostel, coding, movie, sone, office, focus, study, presentation, meeting, exam
 chill, party, reading, editing, night, project
+gym, raat, subah, exam prep, late night, work, chill out, dark, silent, travel, library
+class, online class, assignment, placement prep, streaming, recording, music, dost, ghar, college
+sunday, power saving, writing, drawing, long drive, morning walk, revision, group study
 
 [description]
 resume wali pdf, kal wala assignment, physics ke notes, goa trip ki photos, aadhar card ki pdf
@@ -43,50 +65,103 @@ semester 3 ka result, project report, bijli ka bill, passport size photo, marksh
 interview wali recording, maths ka question paper, internship ka offer letter, hostel form
 kal download ki hui zip, python wali script, shaadi ki photos, budget wali excel sheet
 ml ke lecture notes, train ki ticket, sem 5 timetable, pan card scan, logo ka png
+chacha ki shaadi ka card, rahul ke notes, pichle saal ka budget, papa ka aadhar card, mummy ki recipe wali file
+college id ki photo, hostel ki fees receipt, bank ki passbook ka scan, driving licence ki photo, semester 5 ke notes
+operating system ke notes, chemistry ka practical file, english ka essay, data structures ki pdf, java ka project
+final year ka project report, group project ki ppt, seminar ki presentation, cover letter wali file, naya resume
+parso wali recording, kal raat ka screenshot, subah download ki hui pdf, farewell ki photos, dost ke birthday ki video
+jaipur trip ki video, school ki purani photos, diwali ki photos, dadi ki photo, kutte ki photos, car ke papers
+ghar ka rent agreement, gst ka bill, laptop ki warranty ka bill, flight ki ticket, hotel ki booking, medical report
+blood test ki report, vaccine certificate, gym ka diet plan, monthly kharche wali sheet, attendance wali excel
+exam ka admit card, entrance ka form, scholarship ka form, college ka syllabus, purana backup, website ka code
+c plus plus ka assignment, android app ka apk, wallpaper wali image, poster ka design, client ka invoice
 
 [file_en]
 resume pdf, tax receipt, physics notes, budget spreadsheet, project report from last week
 wedding photos, offer letter, chemistry lab file, holiday video, rent agreement, old cv
 presentation I made yesterday, internship certificate, meeting recording
+flight ticket, medical report, insurance form, term paper, lab report from monday, group photo from the farewell
+cover letter, monthly expenses sheet, project proposal, seminar slides, bank statement, exam timetable, admit card
+driving licence scan, meeting notes from yesterday, client invoice, logo design, backup of my website, family tree
+history essay, scholarship form, video from the beach, recipe book, guitar tabs, travel plan for december
 
 [images]
 images, photos, trip ki photos, screenshots, downloads wali images, tasveerein, saari photos
 desktop ki images, pics, project ke screenshots, dono photos, birthday ki pics, saari images
 wallpapers, passport photo, whatsapp images, product photos
+school ki photos, farewell ki photos, meri selfies, form wali photo, product ki images, camera ki photos, scan ki hui images
+diwali ki pics, saare screenshots, kal ki photos, trip ke pics, whatsapp ki photos, blog ki images, posters, memes
+id card ki photo, signature ki photo, profile pics, drone shots, album ki photos
 
 [things]
 files, photos, notes, assignment ki files, project folder, screenshots, saari pdf, code files
 report aur ppt, downloads ki files, lab files, videos, documents, src folder, saare notes, bills
+resume aur cover letter, project ka code, saari ppt, lab ki files, excel sheets, scan kiye hue papers, recordings
+gaane, purane notes, website ka folder, assignments, saare documents, bills aur receipts, design files, logs
+semester 3 ki files, kal wali photos, word files, final report, backup folder
 
 [size]
 800 px, 50%, 1080p, 1920x1080, 500 kb, 200 kb, 2 mb, 1024 px, 640x480, 25%, 100 kb, 720p, 1 mb
+600 px, 1200x800, 4k, 1500 px, 50 kb, 300x300, 75%, 20%, 5 mb, 256x256, 480p, 700 kb, 150 kb, 2000 px, 60%
 
 [format]
 png, jpg, webp, jpeg, gif, bmp, avif, tiff
+ico, svg, heic, pdf, jfif
 
 [folder]
 downloads, desktop, documents, screenshots, temp, pictures, videos, download, recycle bin
 project, music, d drive, assignments, semester 4, camera roll
+games, backup, college, projects, whatsapp images, office, notes, movies, e drive, c drive
+semester 6, photos, recordings, new folder, hostel, lab files, camera, zip files, installers, memes
 
 [duration]
 10 min, 5 minute, 25 minutes, 1 ghante, aadhe ghante, 45 sec, 2 min, 90 seconds, 20 minute
 do ghante, 15 min, 3 minute, 50 min, 1 hour, 30 second, dedh ghante, paanch minute, 7 min
+8 min, 13 minute, 35 min, 1 min, 40 sec, 2 ghante, 3 hours, dhai ghante, das minute, pandrah minute, 1 ghanta 20 min
+100 seconds, 6 minutes, half an hour, ek minute, 55 min
 
 [task_ne]
+chachi ko bus stand chhodne, didi ko station se laane, cycle theek karwane, dost ko notes bhejne, bachhe ko school se laane, papa ko hospital le jaane, dadi ko dawai dene, rahul ke ghar jaane, parcel wapas karne
 mummy ko call karne, dawai lene, assignment submit karne, paani peene, laundry uthane, fees bharne
 gym jaane, recharge karne, sir ko mail karne, charger lene, khana khane, class join karne
 rent dene, kapde dhone, dost ko wish karne, doodh laane, form bharne, code push karne
+nana ji ko phone karne, bijli ka bill bharne, plants ko paani dene, dost ko paise lautane, kapde press karwane
+exam form bharne, bike ki service karwane, sabzi lane, chai banane, project ka code push karne, mama ko birthday wish karne
+hostel ki fees jama karne, ma'am ko assignment bhejne, laptop charge karne, train ki ticket book karne, doctor ke paas jaane
+behen ko school chhodne, interview ki tayari karne, attendance lagane, cylinder book karne, room saaf karne, library jaane
 
 [task_na]
+chachi ko bus stand chhodna, didi ko station se laana, cycle theek karwani, dost ko notes bhejne, papa ko hospital le jaana, dadi ko dawai deni, kapde press karwane, rahul ke ghar jaana
 mummy ko call karna, dawai leni, assignment submit karna, paani peena, laundry uthani, fees bharni
 gym jaana, recharge karna, sir ko mail karna, charger lena, khana khana, class join karni
 rent dena, kapde dhone, dost ko birthday wish karna, doodh laana, form bharna, lab file banani
+nana ji ko phone karna, bijli ka bill bharna, dost ko paise lautane, bike ki service karwani, sabzi lani, chai banani
+hostel ki fees jama karni, ma'am ko assignment bhejna, train ki ticket book karni, doctor ke paas jaana, interview ki tayari karni
+room saaf karna, cylinder book karna, papa ki dawai lani, group ko ppt bhejni, dadi se baat karni, tuition jaana
 
 [task_en]
+pick up my sister, drop dad at the airport, return the parcel, send notes to rahul, water the plants, book the tickets, renew my pass
 call mom, take medicine, submit the assignment, drink water, pay the rent, join the meeting
 email the professor, charge my phone, buy milk, renew the pass, pick up laundry, stretch
+call my sister back, pay the electricity bill, book the train tickets, return the library books, feed the dog
+send the slides to the group, go to the gym, check on the rice, wish my friend happy birthday, back up my files
+turn in the lab report, pick up my brother from school, buy a new charger, practice guitar, prepare for the interview
 
 [music]
 arijit singh ke gaane, lofi, purane gaane, punjabi songs, kishore kumar, sad songs, party songs
 ap dhillon, workout playlist, 90s ke gaane, tum hi ho, bhajan, rap, meri playlist, kesariya
 romantic gaane, instrumental music, honey singh, ghazal, study music, diljit ke gaane, taylor swift
+atif aslam, sonu nigam ke gaane, lata mangeshkar, mohammed rafi ke purane gaane, rahat fateh ali khan
+pritam ki playlist, badshah, karan aujla ke gaane, sidhu moose wala, kk ke gaane, neha kakkar, jubin nautiyal
+sunidhi chauhan, ar rahman, ar rahman ka instrumental, seedhe maut, divine ka rap, king ke gaane, anuv jain
+prateek kuhad, the local train, darshan raval ke sad songs, coke studio, bollywood party mix, gym wala playlist
+channa mereya, apna bana le, raataan lambiyan, kal ho naa ho, pehla nasha, perfect, believer, starboy, blinding lights
+the weeknd, ed sheeran, coldplay, linkin park, eminem, bts, billie eilish, imagine dragons, drake, post malone
+road trip wali playlist, monsoon playlist, barish wale gaane, shaadi wale gaane, garba songs, holi ke gaane
+haryanvi gaane, bhojpuri gaane, tamil songs, marathi gaane, bengali songs, sufi songs, hanuman chalisa, aarti
+piano music, flute music, rain sounds, white noise, classical raag, old hindi classics, english rock, k-pop, edm
+bachpan ke gaane, 2000s bollywood, slow reverb songs, dj wale gaane, yoga music, meri liked songs
+
+# Everyday reasons that never change the command.
+[why]
+bahut kaam hai, thak gaya hu, der ho rahi hai, dost aaya hai, mehmaan aa gaye, ghar jaana hai, meeting hai abhi, exam aane wala hai, papa aa rahe hain, khaana khane ja raha hu, battery kam hai, library mein hu, call pe hu, roommate so raha hai, bus pakadni hai, presentation deni hai, mood kharab hai, chai pine ja raha hu, project banana hai, sir dard ho raha hai, train mein hu, assignment baki hai, viva hai kal, bahar nikal raha hu, time nahi hai, jaldi hai, ghar pe sab so gaye, kal subah uthna hai, lab mein hu, cafe mein baitha hu

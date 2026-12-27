@@ -4,6 +4,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import time
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -76,12 +77,20 @@ def setup(_) -> None:
 
 def generate(options) -> bool:
     from bolchaal import loop
+    from bolchaal.guard import OnlyOne
 
     if options.again:
-        if (REAL.run / "state.json").exists() and loop.State(REAL.run / "state.json")["rounds"]:
-            raise Trouble("A training run uses this data. Finish it first.")
-        for path in REAL.data.glob("*"):
-            path.unlink()
+        state = REAL.run / "state.json"
+        if state.exists() and loop.State(state)["rounds"]:
+            print("This ends the current training run. Its best version is kept in models/saved.")
+            if input("Start again with new data? (yes/no) ").strip().lower() not in ("yes", "y"):
+                return True
+        with OnlyOne(RUNS / "lock"):
+            loop.start_new(REAL)
+            if REAL.data.exists():
+                old = RUNS / "archive" / f"data-{int(time.time())}"
+                old.parent.mkdir(parents=True, exist_ok=True)
+                REAL.data.rename(old)
     good = loop.work(REAL, loop.Loop.generate)
     if good:
         print("Next: .\\bolchaal review")
@@ -201,6 +210,12 @@ def clean(_) -> None:
         print("Done.")
 
 
+def set_limits(options) -> None:
+    from bolchaal import limits
+
+    limits.menu(options.choice)
+
+
 def upload(_) -> None:
     from bolchaal import upload as uploading
 
@@ -239,7 +254,7 @@ def main() -> int:
     add("check", check, "check this PC")
     add("setup", setup, "download the base model, helper model and tools")
     add("generate", generate, "make the training data").add_argument(
-        "--again", action="store_true", help="throw the old data away first"
+        "--again", action="store_true", help="put the old data and run aside first"
     )
     add("review", review, "correct the exam and look at a sample of the data")
     command = add("train", train, "train, or go on where it stopped")
@@ -249,6 +264,8 @@ def main() -> int:
     command = add("try", try_it, "type sentences and see the actions")
     command.add_argument("file", nargs="?", help="or read them from a text file")
     command.add_argument("--practice", action="store_true")
+    command = add("limits", set_limits, "choose how much of the PC training may use")
+    command.add_argument("choice", nargs="?", choices=["study", "full", "own"])
     add("window", show_window, "open the Training Tracker app with bolchaal's graphs")
     add("clean", clean, "delete temporary and practice files")
     add("upload", upload, "publish the finished model on Hugging Face (asks first)")

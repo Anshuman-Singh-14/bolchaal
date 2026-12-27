@@ -13,6 +13,7 @@ import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 from bolchaal import ollama
 from bolchaal.actions import ACTIONS, BY_NAME, Step, to_json
@@ -88,7 +89,42 @@ for _words in SPELLINGS:
     VARIANTS.setdefault(_words[0], []).extend(w.replace("_", " ") for w in _words[1:])
 
 BEFORE = ["yaar", "bhai", "arre", "suno", "please", "zara", "ok", "acha", "bro", "hey", "sun"]
+BEFORE += ["oye", "abe", "are yaar", "sun na", "oye sun", "chal", "abey yaar"]
+# Made-up wake words, so that a real one left in the sentence doesn't confuse the model.
+BEFORE += ["oye nova", "hey robo", "sun chintu", "oye buddy", "hey nova", "oye computer"]
 AFTER = ["yaar", "bhai", "please", "na", "jaldi", "zara", "plz", "ok", "bro"]
+
+# How friends say it: "kar do" -> "kar de", "karde" or "kar", and "kholo" -> "khol".
+DO = re.compile(
+    r"\b(kar|laga|chala|khol|bana|badha|ghata|hata|daal|dhund|sula|rakh|rok|baja|bata) do\b"
+)
+SHORT = dict(
+    pair.split(":")
+    for pair in "karo:kar kholo:khol badhao:badha lagao:laga chalao:chala hatao:hata roko:rok "
+    "bajao:baja dhundo:dhund badlo:badal sunao:suna dikhao:dikha banao:bana ghatao:ghata".split()
+)
+SHORTER = re.compile(rf"\b({'|'.join(SHORT)})\b")
+
+NOT = re.compile(r"\b(mat|mt|matt|don'?t|do not|never)\b", re.I)
+VAGUE = re.compile(r"\b(hope|wish|may (you|your|the)|wanna|would love|can your)\b", re.I)
+# Without one of these words, a rewrite like "off karo yaar" doesn't say what to turn off.
+PC = re.compile(
+    r"\b(pc|laptop|computer|system|machine|windows|shut ?down|power|re(start|boot))", re.I
+)
+NAMED = {"shutdown": PC, "restart": PC, "start_mode": re.compile(r"\bmode\b", re.I)}
+
+# The helper sometimes swaps opening and closing, so these words must fit the answer.
+CLOSING = re.compile(
+    r"\b(band|bandh|bnd|close|hata\w*|off|quit|exit|kill|stop|shut|end|uda\w*|nikal\w*|nikaal"
+    r"|bahar|khatam|chhod\w*|rok\w*)\b",
+    re.I,
+)
+NEVER_CLOSING = {"open_app", "start_mode", "music_play", "resize_images", "convert_images"}
+NEVER_CLOSING |= {"zip_files", "set_timer", "wifi_on", "bluetooth_on", "hotspot_on"}
+ORDER = re.compile(r"\b(khol\w*|chala\w*|laga\w*|band|hata\w*|open|close|start)\b", re.I)
+
+# "Don't" and unclear commands would drown among the many others, so they are drawn more often.
+MORE = {"none, mat": 3.0, "none": 1.5, "clarify": 2.0}
 
 
 @dataclass(frozen=True)
@@ -113,13 +149,18 @@ def values(steps: list[Step]) -> list[str]:
     return found
 
 
-def fill(seed: Seed, slots: dict[str, list[str]], rng: random.Random) -> tuple[str, list[Step]]:
-    """Put random words in the seed's slots, the same ones in the sentence and the answer."""
+def choose(seed: Seed, slots: dict[str, list[str]], rng: random.Random) -> dict[str, str]:
+    """Random words for the seed's slots."""
     chosen: dict[str, str] = {}
     for name, number in SLOT.findall(f"{seed.text} {seed.answer}"):
         slot = name + number
         if slot not in chosen:
             chosen[slot] = rng.choice([v for v in slots[name] if v not in chosen.values()])
+    return chosen
+
+
+def fill(seed: Seed, chosen: dict[str, str]) -> tuple[str, list[Step]]:
+    """Put the words in the slots, the same ones in the sentence and the answer."""
 
     def put(text: str) -> str:
         return SLOT.sub(lambda match: chosen[match[1] + match[2]], text)
@@ -131,14 +172,31 @@ def fill(seed: Seed, slots: dict[str, list[str]], rng: random.Random) -> tuple[s
     return put(seed.text), steps
 
 
+def unfill(text: str, seed: Seed, chosen: dict[str, str]) -> Seed | None:
+    """Turn a rewrite back into a seed, so it can be used with many other names."""
+    for slot, value in sorted(chosen.items(), key=lambda pair: -len(pair[1])):
+        text = re.sub(rf"(?<![\w{{]){re.escape(value)}(?![\w}}])", f"{{{slot}}}", text, count=1)
+        if f"{{{slot}}}" in seed.answer and f"{{{slot}}}" not in text:
+            return None
+    return Seed(text, seed.answer)
+
+
+def casual(text: str, rng: random.Random) -> str:
+    text = DO.sub(lambda m: rng.choice([f"{m[1]} de", f"{m[1]}de", m[1]]), text)
+    text = re.sub(r"\b(hone|rehne|chalne) do\b", r"\1 de", text)
+    return SHORTER.sub(lambda m: SHORT[m[1]], text)
+
+
 def respell(text: str, steps: list[Step], rng: random.Random) -> str:
     """Change spellings, add small typos and filler words. Details are never touched."""
     kept = sorted(set(values(steps)), key=len, reverse=True)
     pattern = "|".join(rf"(?<!\w){re.escape(value)}(?!\w)" for value in kept)
     parts = re.split(f"({pattern})", text) if kept else [text]
+    if rng.random() < 0.6 and not re.search(r"\baap\b", text):
+        parts = [part if part in kept else casual(part, rng) for part in parts]
     out = [part if part in kept else _respell_words(part, rng) for part in parts]
     text = "".join(out)
-    if rng.random() < 0.15:
+    if rng.random() < 0.25:
         text = f"{rng.choice(BEFORE)} {text}"
     if rng.random() < 0.15:
         text = f"{text.rstrip('.?!')} {rng.choice(AFTER)}"
@@ -172,19 +230,19 @@ REWRITE = """You write how young Indians type to their computer in casual Hingli
 English letters, mixed with English).
 Write {count} different ways to say this command. {style}
 Keep exactly the same meaning and add no new request. Don't just move the words around: use \
-other verbs and other sentences. Don't start with aap or tum. Use Roman letters only.
+other verbs and other sentences. Don't start with tu, tum or aap. Give no \
+reasons. Use Roman letters only.
 {keep}
 Command: {text}
 It means: {meaning}
 Write one per line. No numbers, no quotes, no explanation."""
 
 STYLES = [
-    "Talk like to a close friend, with 'tu' forms like kar de, laga de.",
-    "Be polite, with 'aap' or 'tum' forms like kar dijiye, kar do.",
-    "Give a short everyday reason in each one.",
-    "Be very short, two to five words each.",
-    "Mix in more English words, like students do.",
-    "Say it indirectly, like a wish or a question.",
+    "Talk like to a close friend, with verbs like karde, laga de, khol na.",
+    "Be blunt and lazy, like texting a friend: band kar, khol, hata de.",
+    "Be very short, two to five words each, with verbs like kar, laga, hata.",
+    "Mix in more English words, like students do: open kar, close karde.",
+    "Use 'tum' forms like kar do, laga do.",
     "Write plain simple English instead of Hinglish.",
 ]
 
@@ -229,11 +287,24 @@ def looks_right(new: str, old: str, steps: list[Step]) -> bool:
         return False
     if re.search(r"\b(switch|turn|shut|close|open|start|stop) (it|this|that)\b", new.lower()):
         return False  # without a name it is unclear, and must not teach a clear answer
+    if VAGUE.search(new) or re.match(r"(tu|tum|aap)\b", new, re.I):
+        return False  # a wish is not a command, and the helper's "tu ..." lines sound wrong
+    if NOT.search(new) and steps[0]["action"] not in ("none", "cancel_power", "close_all_except"):
+        return False  # "mat" turns the meaning around
+    if any(not NAMED[s["action"]].search(new) for s in steps if s["action"] in NAMED):
+        return False
     left = new
     for value in values(steps):
         if value not in left:
             return False
         left = left.replace(value, " ", 1)
+    names = {step["action"] for step in steps}
+    if "close_app" in names and not CLOSING.search(left):
+        return False
+    if names <= NEVER_CLOSING and CLOSING.search(left) and not CLOSING.search(old):
+        return False
+    if names == {"none"} and ORDER.search(left) and not ORDER.search(old):
+        return False  # talk that became an order
     old_numbers = re.findall(r"\d+", old)
     return all(number in old_numbers for number in re.findall(r"\d+", left))
 
@@ -318,13 +389,23 @@ def save(path: Path, examples: list[Example]) -> None:
     temporary.replace(path)
 
 
+class Job(NamedTuple):
+    """One sentence for the helper to rewrite."""
+
+    id: str
+    text: str
+    steps: list[Step]
+    seed: Seed | None = None
+    chosen: dict[str, str] | None = None
+
+
 def ask_for_rewrites(
-    jobs: list[tuple[str, str, list[Step]]],
+    jobs: list[Job],
     path: Path,
     count: int,
     on_step: Callable[[int], None],
 ) -> dict[str, list[Example]]:
-    """Runs the jobs (id, text, answer). Finished ones are in the file and are not redone."""
+    """Runs the jobs. Finished ones are in the file and are not redone."""
     done: dict[str, list[Example]] = {}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -336,7 +417,7 @@ def ask_for_rewrites(
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
         file.write("\n")  # so a half-written last line can't spoil the next one
-        for number, (id, text, steps) in enumerate(jobs, 1):
+        for number, (id, text, steps, *_) in enumerate(jobs, 1):
             if id not in done:
                 texts = rewrites(text, steps, count, seed=int(_hash(id)[:6], 16))
                 file.write(json.dumps({"id": id, "steps": steps, "texts": texts}) + "\n")
@@ -350,22 +431,37 @@ def _hash(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def rewrite_jobs(seeds: list[Seed], slots: dict, fills: int, tag: str) -> list:
+def rewrite_jobs(seeds: list[Seed], slots: dict, fills: int, tag: str) -> list[Job]:
     jobs = []
     for seed in seeds:
         # Rewriting an unclear request usually makes it clear, so those only get respelled.
-        if seed.answer == "clarify":
+        # And a rewritten "mat" easily loses its "mat".
+        if seed.answer == "clarify" or (seed.answer == "none" and NOT.search(seed.text)):
             continue
         for number in range(fills if SLOT.search(seed.text) else 1):
             id = _hash(f"{tag}|{number}|{seed.text}|{seed.answer}")[:16]
-            text, steps = fill(seed, slots, random.Random(id))
-            jobs.append((id, text, steps))
+            chosen = choose(seed, slots, random.Random(id))
+            jobs.append(Job(id, *fill(seed, chosen), seed, chosen))
     return jobs
+
+
+def with_slots(jobs: list[Job], done: dict[str, list[Example]]) -> list[Seed | Example]:
+    """The rewrites, with their names taken out again where that works."""
+    return [
+        unfill(example.text, job.seed, job.chosen) or example
+        for job in jobs
+        for example in done[job.id]
+    ]
+
+
+def group(item: Seed | Example) -> str:
+    name = "+".join(step["action"] for step in item.steps)
+    return "none, mat" if name == "none" and NOT.search(item.text) else name
 
 
 def mix(
     seeds: list[Seed],
-    rewritten: list[Example],
+    rewritten: list[Seed | Example],
     slots: dict,
     total: int,
     rng: random.Random,
@@ -375,18 +471,23 @@ def mix(
     """Draws examples until there are enough, spread over all kinds of answers."""
     groups: dict[str, list[Seed | Example]] = {}
     for item in [*seeds, *rewritten]:
-        steps = item.steps
-        groups.setdefault("+".join(s["action"] for s in steps), []).append(item)
+        groups.setdefault(group(item), []).append(item)
     names = list(groups)
-    weights = [math.sqrt(len(groups[name])) for name in names]
+    weights = [math.sqrt(len(groups[name])) * MORE.get(name, 1) for name in names]
+    by_hand = set(seeds)
     blocked = NearCopies(held_out())
     seen, found = set(avoid), []
     for _ in range(total * 20):  # small groups run out of new sentences, so don't try forever
         if len(found) == total:
             break
-        item = rng.choice(groups[rng.choices(names, weights)[0]])
+        items = groups[rng.choices(names, weights)[0]]
+        # Sentences written by a person sound more natural, so they get most of the places.
+        written = [item for item in items if isinstance(item, Seed) and item in by_hand]
+        item = rng.choice(written if written and rng.random() < 0.6 else items)
         if isinstance(item, Seed):
-            text, steps = fill(item, slots, rng)
+            if "why" in slots and "{why}" not in item.text and rng.random() < 0.08:
+                item = Seed(f"{{why}}, {item.text}", item.answer)  # people often say why first
+            text, steps = fill(item, choose(item, slots, rng))
             where = source
         else:
             text, steps, where = item.text, item.steps, item.source
@@ -413,7 +514,7 @@ def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
     done = ask_for_rewrites(
         jobs, kind.data / "rewrites.jsonl", sizes["rewrites"], _step(progress, heat)
     )
-    rewritten = [example for id, *_ in jobs for example in done[id]]
+    rewritten = with_slots(jobs, done)
     examples = mix(seeds, rewritten, slots, sizes["examples"], random.Random(3), "seed")
     save(path, examples)
     progress.event("metric", name="training_examples", value=len(examples))
@@ -446,7 +547,7 @@ def generate_extra(
     done = ask_for_rewrites(
         jobs, kind.data / f"extra-{round}-rewrites.jsonl", sizes["rewrites"], _step(progress, heat)
     )
-    rewritten = [example for id, *_ in jobs for example in done[id]]
+    rewritten = with_slots(jobs, done)
     avoid = {example.text.lower() for example in old}
     found = mix(seeds, rewritten, slots, sizes["extra_per_round"], rng, "extra", avoid)
     save(path, found)

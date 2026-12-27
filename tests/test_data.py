@@ -6,7 +6,20 @@ import pytest
 from bolchaal import data, ollama
 from bolchaal.actions import BY_NAME, parse_short
 from bolchaal.config import PRACTICE, REAL, SEEDS, load
-from bolchaal.data import SLOT, Example, fill, held_out, looks_right, mix, respell, values
+from bolchaal.data import (
+    NOT,
+    SLOT,
+    Example,
+    Job,
+    choose,
+    fill,
+    held_out,
+    looks_right,
+    mix,
+    respell,
+    unfill,
+    values,
+)
 from bolchaal.seeds import NearCopies, Seed, read, read_slots, sound, write
 
 SETS = {name: read(SEEDS / f"{name}.txt") for name in ("train", "validation", "exam")}
@@ -31,7 +44,7 @@ def test_details_are_copied_from_the_sentence(name):
 def test_every_filled_seed_has_its_details():
     rng = random.Random(0)
     for seed in SETS["train"]:
-        text, steps = fill(seed, SLOTS, rng)
+        text, steps = fill(seed, choose(seed, SLOTS, rng))
         assert "{" not in text + str([values(steps)])
         for value in values(respelled := steps):
             assert value in respell(text, respelled, rng)
@@ -81,6 +94,9 @@ STEPS = parse_short("shutdown when=10 min baad")
         ("१० 10 min baad बंद करो", False),
         ("switch it off 10 min baad", False),  # which thing?
         ("10 min baad pc band karo", False),  # not a rewrite
+        ("laptop 10 min baad off mat karna", False),  # the opposite
+        ("10 min baad off karo yaar", False),  # off what?
+        ("hope the laptop is off 10 min baad", False),  # not a command
     ],
 )
 def test_quick_checks_on_rewrites(new, good):
@@ -108,7 +124,7 @@ def test_the_helpers_usual_extras_are_allowed(monkeypatch):
 def test_rewriting_goes_on_after_a_crash(tmp_path, monkeypatch):
     asked = []
     monkeypatch.setattr(data, "rewrites", lambda text, *_, **__: asked.append(text) or ["new"])
-    jobs = [("a", "one", STEPS), ("b", "two", STEPS)]
+    jobs = [Job("a", "one", STEPS), Job("b", "two", STEPS)]
     path = tmp_path / "rewrites.jsonl"
     data.ask_for_rewrites(jobs[:1], path, 1, lambda _: None)
     with path.open("a") as file:
@@ -133,3 +149,39 @@ def test_batches_hold_every_example_once_and_waste_little():
     assert groups == data.batches(lengths, 16, "1-0") != data.batches(lengths, 16, "1-1")
     padded = sum(max(lengths[i] for i in group) * len(group) for group in groups)
     assert padded < 1.1 * sum(lengths)
+
+
+def test_rewrites_can_be_used_with_other_names():
+    seed = Seed("{app1} band karke {app2} khol", "close_app app={app1} ; open_app app={app2}")
+    chosen = {"app1": "vs code", "app2": "code"}
+    new = unfill("vs code hata ke code laga", seed, chosen)
+    assert new == Seed("{app1} hata ke {app2} laga", seed.answer)
+    assert fill(new, chosen)[0] == "vs code hata ke code laga"
+    assert unfill("vs code hata de", seed, chosen) is None
+
+
+def test_enough_mat_and_unclear_commands_in_a_casual_tone():
+    found = mix(SETS["train"], [], SLOTS, 3000, random.Random(1), "seed")
+    mat = [e for e in found if NOT.search(e.text) and e.steps == [{"action": "none"}]]
+    assert len(mat) > 150
+    assert sum(e.steps == [{"action": "clarify"}] for e in found) > 90
+    assert sum("oye" in e.text.lower() for e in found) > 50
+
+
+def test_rewrites_that_swap_opening_and_closing_are_dropped():
+    both = parse_short("open_app app=word ; close_app app=paint")
+    assert data.looks_right("word khol, paint hata", "word khol do aur paint band karo", both)
+    assert not data.looks_right("word laga de paint khol", "word khol do aur paint band karo", both)
+    pictures = parse_short("convert_images files=pics format=png")
+    assert not data.looks_right("hatao pics png", "pics ki png bana", pictures)
+    talk = parse_short("none")
+    assert not data.looks_right("garmi hai, khol de", "aaj bahut garmi hai", talk)
+
+
+def test_a_reason_never_changes_the_answer():
+    seeds = [Seed("{app} khol", "open_app app={app}")]
+    slots = {"app": [f"app{n}" for n in range(300)], "why": ["der ho rahi hai"]}
+    found = data.mix(seeds, [], slots, 200, random.Random(1), "seed")
+    with_reason = [e for e in found if "der ho rahi hai" in e.text.lower()]
+    assert with_reason
+    assert all(e.steps[0]["app"] in e.text for e in with_reason)

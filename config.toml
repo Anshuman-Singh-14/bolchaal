@@ -1,6 +1,6 @@
 # Settings for the automatic loop. Change them, then run train again.
 
-target_score = 90       # stop when the validation score reaches this
+target_score = 95       # stop when the validation score reaches this
 max_hours = 8           # stop after this much training time (pauses between runs don't count)
 patience = 3            # stop after this many rounds in a row with no improvement
 max_rounds = 10
@@ -8,14 +8,14 @@ save_every = 120        # seconds between checkpoints inside a round
 min_free_gb = 15        # refuse to start with less free disk space
 
 [data]
-examples = 6000         # size of the first training set
-fills_per_seed = 2      # how many filled-in versions of each seed the helper rewrites
+examples = 10000        # size of the first training set
+fills_per_seed = 1      # how many filled-in versions of each seed the helper rewrites
 rewrites = 5            # rewrites asked for each time
 extra_per_round = 800   # new examples for the weak types before each later round
 
 [limits]                # percent. Lower them to keep using the PC meanwhile. That makes it slower.
-gpu_memory = 100        # of the whole card, 50 to 100. For training, not for the helper model
-cpu = 100               # of the CPU threads, 10 to 100
+gpu_memory = 75         # of the whole card, 50 to 100. For training, not for the helper model
+cpu = 50                # of the CPU threads, 10 to 100
 
 [heat]                  # GPU temperature in Celsius
 pause_at = 92           # 95 at most. From about 87 the card already slows itself down

@@ -394,8 +394,22 @@ def group_of(short: str) -> str:
     return "+".join(part.split()[0] for part in short.split(" ; "))
 
 
+def keep_best(kind: Kind) -> None:
+    """Moves the best round of a real run to models/saved, so a new run can't delete it."""
+    state = kind.run / "state.json"
+    if kind.practice or not state.exists():
+        return
+    state = State(state)
+    adapter = kind.models / f"round-{state['best_round']}" / "adapter"
+    saved = kind.models.parent / "saved" / f"{state['run_id']}-round-{state['best_round']}"
+    if adapter.exists() and not saved.exists():
+        saved.mkdir(parents=True)
+        adapter.rename(saved / "adapter")
+
+
 def start_new(kind: Kind) -> None:
     """Puts the old run's files aside. Its finished model stays in Ollama until replaced."""
+    keep_best(kind)
     if kind.run.exists():
         old = RUNS / "archive" / f"{kind.name}-run-{int(time.time())}"
         old.parent.mkdir(parents=True, exist_ok=True)
