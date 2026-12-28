@@ -1039,6 +1039,12 @@ call aa raha hai, gaana rok
 gaana bandh karde thodi der
 stop the song
 hold the music
+yt band mat kar bas gaana rok de
+spotify pe gaana rok
+yt wala video pause kar
+video rok
+video pause karde
+pause the video
 
 [music_next]
 agla gaana
@@ -1064,6 +1070,9 @@ ye wala nahi, agla gaana
 aage badha gaana
 move to the next track
 skip to the next one in the playlist
+spotify pe agla gaana laga
+next video laga
+ye video skip kar
 
 [music_previous]
 pichla gaana
@@ -1326,6 +1335,19 @@ do that again for me
 change the mode
 find something for me
 set it to something
+game khol
+koi game khol de
+open a game
+ek game khelna hai
+website khol
+search kar
+google pe search kar
+yt pe search karna hai kuch
+app khol koi
+buffer
+save kar
+save kar le
+lock kar ise
 
 [none]
 kya haal hai
@@ -1367,8 +1389,6 @@ wifi ka password kya hai
 bluetooth kaise kaam karta hai
 translate this to hindi
 ek email likh do
-screenshot le lo
-pc lock kar do
 achha theek hai
 haan sahi hai
 kya baat hai yaar
@@ -1588,6 +1608,62 @@ don't touch the brightness
 don't clean the {folder}
 don't put the laptop to sleep
 don't start {mode} mode
+clip mat kar
+clip mat karna abhi
+ye clip mat bana
+don't clip that
+recording band mat kar
+recording mat rok abhi
+recording mat chala
+don't stop recording
+buffer band mat karna
+buffer mat hata
+replay buffer mat chala
+mail mat khol
+gmail mat khol abhi
+{game} mat khol
+{game} band mat kar, match chal raha hai
+don't open {game}
+screenshot mat le
+ss mat lena
+pc lock mat kar
+unmute mat kar
+{where} pe gaana mat chala
+{where} pe {song} mat laga
+obs band mat karna
+obs mat khol
+browser mein {site} mat khol
+google pe search mat kar
+{game} kaisa game hai
+{game} mein kaise jeetu
+kal {game} khela tha
+{game} ka update kab aayega
+{game} mein haar gaya yaar
+obs kya hota hai
+replay buffer kaise kaam karta hai
+kal wali clip badiya thi
+usne clip dekh li kya
+sir ko mail bhej de
+reply to that email
+kal mail aaya tha uska
+gmail ka password bhool gaya
+maine {where} pe {song} suna
+{song} kis movie ka gaana hai
+{where} premium kitne ka hai
+yt band ho gaya kya
+{video} dekhi kya tune
+bhai kya khel raha hai tu
+nice shot bro
+gg yaar
+enemy peeche hai
+push kar b site
+heal de mujhe
+darwaza lock kar de
+ghar lock kiya tha kya
+phone pe recording kar raha tha main
+kisi ne ss liya kya
+usse insta pe message kar
+mummy ka video call aaya tha
 
 [close_app app={app} ; start_mode mode={mode}]
 {app} band kar phir {mode} mode laga
@@ -1712,3 +1788,496 @@ turn on {mode} mode and open {app}
 
 [set_reminder text={task_ne} when={when} ; music_pause]
 {when} {task_ne} ka yaad dilana aur gaana rok de
+
+[music_play what={song} where={where}]
+{where} pe {song} chala do
+{where} pe {song} laga
+{where} pe {song} laga de
+{where} par {song} baja
+{song} laga de {where} pe
+{song} chala {where} pe yaar
+{song} baja na {where} pe
+play {song} on {where}
+{where} khol ke {song} chala
+{where} pe {song} play kar
+zara {where} pe {song} sunao
+{why}, {where} pe {song} laga
+{where} pe jaake {song} chala de
+{song} sunna hai, {where} pe laga
+put {song} on {where}
+{where} se {song} chala
+{where} mein {song} search karke chala de
+can you play {song} from {where}
+oye {where} pe {song} lagana
+{song} play karna {where} pe
+
+[music_play what={music} where={where}]
+{where} pe {music} laga
+{where} pe {music} chala de
+{music} laga {where} pe
+{music} baja de {where} par
+play some {music} on {where}
+{where} pe {music} play karde
+mood nahi hai, {where} pe {music} laga
+{where} par {music} sunna hai
+
+[music_play what={song}]
+{song} laga
+{song} chala de
+{song} wala gaana laga
+{song} gaana chala
+play {song}
+{song} play karde
+{song} baja na yaar
+wo {song} wala gaana chala de
+mujhe {song} sunna hai
+{song} song laga
+ek baar {song} chala na
+play the song {song}
+
+[music_play what={song} where=yt]
+browser mein yt khol ke {song} chala
+browser pe yt par {song} laga de
+play {song} on yt in my browser
+mere browser mein yt pe {song} chala
+chrome mein yt khol aur {song} laga
+
+[music_play what={song} where=youtube]
+browser mein youtube pe {song} chala
+youtube pe {song} laga de browser mein
+open youtube in my browser and play {song}
+
+[music_play what={video} where=yt]
+yt pe {video} laga
+yt pe {video} chala de
+{video} dekhna hai, yt pe laga
+yt khol ke {video} chala
+play {video} on yt
+yt par {video} dikha
+khana kha raha hu, yt pe {video} laga de
+
+[music_play what={video} where=youtube]
+youtube pe {video} chala
+youtube par {video} laga na
+play {video} on youtube
+{video} chala youtube pe
+
+[music_play what={video}]
+{video} laga
+{video} chala de
+play {video}
+{video} dekhna hai, laga de
+
+[music_play where={where}]
+{where} pe koi gaana chala de
+{where} pe kuch bhi laga
+{where} pe gaana laga
+play something on {where}
+play some music on {where}
+{where} pe music chala
+gaana chala {where} pe
+{where} se koi accha sa gaana laga de
+{where} pe gaane chalu kar
+
+[open_app app={game}]
+{game} khol
+{game} chala
+{game} chala de
+{game} laga
+{game} start kar
+{game} khelna hai, khol
+{game} khelte hain, chala de
+chal {game} khol
+{game} game khol de
+{game} on kar bhai
+launch {game}
+open {game}
+start {game} for me
+let's play {game}, open it
+i wanna play {game}
+ek match {game} ka ho jaye, khol
+dost log online hai, {game} khol
+{why}, {game} chala
+{game} launch kar jaldi
+game khelna hai, {game} laga
+boot up {game}
+{game} khol na, dost wait kar rahe hain
+{game} game chalu kar
+
+[open_mail]
+mail khol
+mera mail khol de
+mere mails khol
+gmail khol
+gmail khol de
+gmail chala
+open my mail
+open gmail
+open my email
+mail khol browser mein
+browser mein mail khol
+browser pe mera gmail khol de
+open my mail in the browser
+inbox khol
+inbox dikha
+mail check karna hai, khol
+mails dekhne hain
+email khol na yaar
+check my mail
+zara mera inbox khol
+koi mail aaya kya, khol ke dikha
+mail open kar
+mail open karde
+sir ka mail aaya hoga, gmail khol
+{why}, mail khol de
+chrome mein gmail khol
+show me my inbox
+pull up my email
+gmail kholna
+mera email account khol
+
+[open_site site={site}]
+browser mein {site} khol
+browser mein {site} khol de
+browser pe {site} khol
+{site} ki website khol
+{site} ki site khol de
+{site} website open kar
+open {site} in the browser
+open the {site} website
+naye tab mein {site} khol
+new tab mein {site} khol de
+open {site} in a new tab
+chrome mein {site} khol
+{site} khol browser mein
+go to {site} in my browser
+{why}, browser mein {site} khol
+{site} ki website pe ja
+visit the {site} website
+browser khol ke {site} pe ja
+{site} ka page khol browser mein
+
+[web_search query={query}]
+{query} search kar
+{query} search karke bata
+search {query}
+net pe {query} dekh
+net pe {query} search kar
+internet pe {query} dhund
+{query} net pe dekh ke bata
+search the web for {query}
+look up {query}
+online {query} search karde
+browser mein {query} search kar
+ek baar {query} search maar
+
+[web_search query={query} where=google]
+google pe {query} search kar
+google pe {query} dekh
+google par {query} dhund
+{query} google pe search karde
+search {query} on google
+search google for {query}
+google khol ke {query} search kar
+
+[web_search query={query} where=yt]
+yt pe {query} search kar
+yt par {query} search karde
+search {query} on yt
+
+[web_search query={query} where=youtube]
+youtube pe {query} search kar
+search {query} on youtube
+
+[record_start]
+recording start kar
+recording chalu kar
+recording chalu karde
+record karna shuru kar
+record kar
+screen record kar
+screen recording chala
+obs mein recording start kar
+obs pe record laga
+start recording
+start recording my screen
+gameplay record kar
+game record karna shuru kar de
+recording on kar
+{why}, recording laga de
+record kar le ye
+hit record
+obs ki recording chalu kar
+is match ko record kar
+meri screen record karna chalu kar
+
+[record_stop]
+recording band kar
+recording band karde
+recording rok
+recording rok de
+record karna band kar
+stop recording
+stop the recording
+obs ki recording band kar
+recording khatam kar
+end the recording
+recording off kar
+match khatam, recording band kar
+bas ho gaya, recording rok de
+screen recording band karde
+recording stop kar
+recording band karke save kar
+finish recording and save it
+gameplay ki recording rok
+
+[buffer_start]
+replay buffer start kar
+replay buffer chalu kar
+replay buffer chala de
+buffer chalu kar
+buffer start karde
+buffer laga
+record buffer start kar
+record buffer chalu karde
+recording buffer on kar
+obs ka buffer chalu kar
+obs mein replay buffer start kar
+obs pe buffer laga de
+start the replay buffer
+start the record buffer
+start the buffer
+turn on replay buffer
+buffer on kar, game shuru ho raha hai
+clips ke liye buffer chalu kar
+game khelne ja raha hu, buffer laga
+replay buffer on karde yaar
+instant replay chalu kar
+enable the replay buffer in obs
+buffer chala de clip karna hai baad mein
+
+[buffer_stop]
+replay buffer band kar
+replay buffer band karde
+buffer band kar
+buffer rok de
+record buffer band kar
+stop the replay buffer
+stop the buffer
+turn off replay buffer
+obs ka buffer band kar
+buffer off kar
+game khatam, buffer band karde
+recording buffer rok
+replay buffer stop kar
+buffer hata de ab
+kill the replay buffer
+instant replay band kar
+
+[clip_save]
+clip kar
+clip kar le
+clip karle
+clip kar de
+clip that
+clip it
+clip this
+clip le
+clip le le
+clip maar
+clip save kar
+clip bana
+clip bana le
+ye clip kar
+wo clip kar
+isko clip kar
+usko clip kar le
+bhai clip kar clip kar
+oye clip that
+clip that bro
+save that clip
+kya shot tha, clip kar
+kya kill tha yaar, clip kar le
+arre clip kar jaldi
+abhi jo hua wo clip kar
+wo wala moment clip kar
+ye kill clip karle
+ace aa gaya, clip that
+clip nikal le iska
+replay clip save kar
+buffer se clip nikal
+save the last clip
+obs clip save karde
+ye toh clip banta hai, save kar
+clip kar na yaar
+that was sick, clip it
+
+[clip_save duration={ago}]
+last {ago} clip kar
+last {ago} ka clip bana
+pichle {ago} ka clip save kar
+clip the last {ago}
+pichla {ago} clip karle
+save the last {ago} as a clip
+{ago} ka clip nikal
+
+[screenshot]
+screenshot le
+screenshot le lo
+screenshot lele
+ss le
+ss le le
+ss maar
+screenshot maar
+screenshot kheech
+screen ka screenshot le
+take a screenshot
+take a screenshot of this
+grab a screenshot
+iska ss le
+iska screenshot le le
+{why}, screenshot le le
+ek screenshot chahiye iska
+screenshot nikal
+capture a screenshot
+ss lena zara
+jaldi ss le
+
+[lock_pc]
+pc lock kar
+pc lock kar do
+laptop lock karde
+screen lock kar
+lock my pc
+lock the screen
+lock the computer
+laptop ko lock maar
+{why}, laptop lock kar de
+system lock kar
+main abhi aaya, pc lock karde
+lock laga pc pe
+screen lock karde koi aa raha hai
+computer lock kar yaar
+lock my laptop please
+
+[volume_unmute]
+unmute kar
+unmute karde
+unmute
+unmute the sound
+mute hata
+mute hata de
+mute hatao
+mute band kar
+mute off kar
+awaaz wapas la
+awaaz wapas chalu kar
+sound wapas on kar
+sound on kar
+turn the sound back on
+unmute the laptop
+take it off mute
+mute se hata
+awaaz on kar
+{why}, unmute kar de
+sound chalu kar wapas
+
+[open_app app=obs]
+obs khol
+obs khol de
+obs chala
+obs start kar
+open obs
+obs on karde
+recording karni hai baad mein, obs khol ke rakh
+
+[open_app app=obs ; buffer_start]
+obs khol aur replay buffer start kar
+obs khol ke buffer chalu kar
+obs khol ke buffer laga de
+obs khol aur record buffer chalu karde
+open obs and start the replay buffer
+open obs and start the record buffer
+obs chala ke replay buffer on kar
+obs start kar aur buffer laga
+obs khol phir recording buffer start kar
+{why}, obs khol ke replay buffer chala de
+obs kholna aur buffer start karna
+
+[open_app app=obs ; record_start]
+obs khol aur recording start kar
+obs khol ke record kar
+open obs and start recording
+obs chala ke recording chalu karde
+obs khol ke recording laga
+
+[open_app app=obs ; open_app app={game}]
+obs aur {game} dono khol
+obs khol aur {game} chala
+open obs and {game}
+
+[open_app app=obs ; buffer_start ; open_app app={game}]
+obs khol, buffer chalu kar aur {game} khol
+obs khol ke buffer laga phir {game} chala
+open obs, start the replay buffer and launch {game}
+obs khol ke replay buffer start kar aur {game} laga de
+
+[open_app app={game} ; buffer_start]
+{game} khol aur buffer chalu kar
+{game} chala ke replay buffer start kar
+open {game} and start the replay buffer
+
+[open_app app={game} ; record_start]
+{game} khol aur recording chalu kar
+start {game} and record my screen
+
+[buffer_stop ; close_app app=obs]
+buffer rok ke obs band kar
+buffer band kar aur obs bhi band karde
+stop the buffer and close obs
+
+[record_stop ; close_app app=obs]
+recording rok ke obs band kar
+stop recording and close obs
+recording band kar phir obs band karde
+
+[clip_save ; record_stop]
+clip kar aur recording band kar
+clip that and stop recording
+
+[close_app app={game} ; open_mail]
+{game} band kar aur mail khol
+close {game} and open my mail
+
+[close_app app={game}]
+{game} band kar
+{game} band kar de, bahut khel liya
+close {game}
+{game} se nikal
+{game} quit kar
+
+[start_mode mode=gaming ; open_app app={game}]
+gaming mode laga aur {game} khol
+gaming mode on karke {game} chala de
+
+[open_mail ; music_play what={music} where={where}]
+mail khol aur {where} pe {music} laga
+open my mail and play {music} on {where}
+
+[open_app app={game} ; music_play what={music} where={where}]
+{game} khol aur {where} pe {music} laga de
+{game} chala aur {where} pe {music} baja
+
+[music_play what={song} where={where} ; volume_set level={level}]
+{where} pe {song} laga aur volume {level} kar
+play {song} on {where} and set the volume to {level}
+
+[volume_unmute ; music_play what={song}]
+unmute kar aur {song} chala
+
+[screenshot ; lock_pc]
+ss le aur pc lock kar
+
+[music_pause ; lock_pc]
+gaana rok aur laptop lock karde
+pause the music and lock the pc

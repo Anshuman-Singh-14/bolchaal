@@ -1,6 +1,6 @@
 import pytest
 
-from bolchaal import logs, style
+from bolchaal import data, logs, style
 
 
 @pytest.fixture(autouse=True)
@@ -15,3 +15,4 @@ def no_real_chats(tmp_path_factory, monkeypatch):
     folder = tmp_path_factory.mktemp("personal")
     monkeypatch.setattr(style, "FOLDER", folder)
     monkeypatch.setattr(style, "FILE", folder / "style.toml")
+    monkeypatch.setattr(data, "LEARNED", folder / "learned.txt")

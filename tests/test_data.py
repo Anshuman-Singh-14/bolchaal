@@ -29,7 +29,9 @@ SLOTS = read_slots(SEEDS / "slots.txt")
 @pytest.mark.parametrize("name", SETS)
 def test_seeds_cover_all_actions_without_repeats(name):
     seeds = SETS[name]
-    assert {step["action"] for seed in seeds for step in seed.steps} == set(BY_NAME)
+    covered = {step["action"] for seed in seeds for step in seed.steps}
+    # The published exam can be older than the newest actions. The others can't.
+    assert covered == set(BY_NAME) or (name == "exam" and covered < set(BY_NAME))
     assert len({seed.text for seed in seeds}) == len(seeds)
 
 
@@ -55,6 +57,20 @@ def test_the_three_sets_share_no_near_copies():
     validation = NearCopies([s.text for s in SETS["validation"]])
     assert not [s.text for s in SETS["train"] + SETS["validation"] if exam.has(s.text)]
     assert not [s.text for s in SETS["train"] if validation.has(s.text)]
+
+
+def test_what_kardo_learned_is_used_but_never_near_the_exam():
+    held = SETS["exam"][0]
+    lines = ["[clip_save]", "maar de clip bhai jaldi", "[explode]", "boom boom", f"[{held.answer}]"]
+    lines += [held.text, "[music_play what=kesariya]", "koi gaana laga"]
+    data.LEARNED.write_text("# title\n" + "\n".join(lines), encoding="utf-8")
+    mine = data.learned(REAL)
+    assert mine == [Seed("maar de clip bhai jaldi", "clip_save")]
+    assert data.learned(PRACTICE) == []
+    old = [Example("x", [], "seed")]
+    found = data.with_learned(old, mine, 1000, random.Random(1), None)
+    assert found[1].text == mine[0].text and 1 < len(found) <= 9
+    assert len({e.text.lower() for e in found}) == len(found)
 
 
 def test_spellings_sound_the_same():
@@ -185,3 +201,19 @@ def test_a_reason_never_changes_the_answer():
     with_reason = [e for e in found if "der ho rahi hai" in e.text.lower()]
     assert with_reason
     assert all(e.steps[0]["app"] in e.text for e in with_reason)
+
+
+@pytest.mark.parametrize(
+    "new, old, answer, good",
+    [
+        ("yaar clip bana le", "clip kar", "clip_save", True),
+        ("yaar save kar le", "clip kar", "clip_save", False),  # save what?
+        ("recording rok na", "recording band kar", "record_stop", True),
+        ("recording laga na", "recording band kar", "record_stop", False),
+        ("recording band karde", "record kar", "record_start", False),
+        ("gaana laga de ilahi", "yt pe ilahi laga", "music_play what=ilahi where=yt", False),
+        ("yt khol ke ilahi baja", "yt pe ilahi laga", "music_play what=ilahi where=yt", True),
+    ],
+)
+def test_rewrites_of_media_and_recording(new, old, answer, good):
+    assert looks_right(new, old, parse_short(answer)) == good

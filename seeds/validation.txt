@@ -12,10 +12,13 @@ machine ko shut down kar dijiye please
 
 [shutdown when=15 min baad]
 15 min baad khud se laptop band ho jaye
+
 [shutdown when=raat 1 baje]
 movie khatam hote hote raat 1 baje pc off kar dena
+
 [shutdown when=in 20 minutes]
 kill the power on this pc in 20 minutes
+
 [shutdown when=ek ghante baad]
 render ho raha hai, ek ghante baad system shut kar dena
 
@@ -23,6 +26,7 @@ render ho raha hai, ek ghante baad system shut kar dena
 laptop ajeeb chal raha hai, reboot kar de na
 windows ko ek restart de do
 give the pc a fresh restart
+
 [restart when=raat 3 baje]
 raat 3 baje updates ke liye machine restart ho jaye
 
@@ -30,6 +34,7 @@ raat 3 baje updates ke liye machine restart ho jaye
 laptop ko thoda aaram karne do, sleep pe rakh do
 chai pine ja raha hu pc ko sleep kr de
 send this laptop to sleep
+
 [sleep when=30 min baad]
 30 min baad machine ko sula dena
 
@@ -43,18 +48,24 @@ system band hone se roko, plan badal gaya
 aawaaz sunayi nahi pad rahi thoda upar karo
 crank up the sound
 speaker ki awaj tez kr do
+
 [volume_up amount=15]
 awaaz ko 15 upar kar do
+
 [volume_down]
 itna shor kyu hai, sound kam kar na
 turn it down a bit, the volume is too much
 awaj halki kr de thodi
+
 [volume_down amount=20%]
 sound ko 20% down karo
+
 [volume_set level=35]
 awaaz bas 35 pe chhod do
+
 [volume_set level=75%]
 put the volume at 75%
+
 [volume_mute]
 bilkul silent kar de system ko
 papa aa rahe hai sound mute maar
@@ -63,163 +74,219 @@ no sound please, mute the laptop
 [brightness_up]
 screen pe kuch saaf nahi dikhta roshni badhao
 display ko aur chamka do
+
 [brightness_up amount=25%]
 display ki brightness 25% upar karo
+
 [brightness_down]
 andhere mein screen chubhti hai, dheemi kar do
 make the display dimmer please
 brightnes thodi kam krdo
+
 [brightness_down amount=30]
 light 30 kam kar screen ki
+
 [brightness_set level=55]
 display brightness 55 rakh do
+
 [brightness_set level=20%]
 screen ko 20% brightness pe laao
 
 [wifi_on]
 internet chahiye, wifi chala de
 get me online, wifi on
+
 [wifi_off]
 distraction ho raha, internet off kar do
 wifi ka kanekshan kaat de
+
 [bluetooth_on]
 headphones jodne hain bluetooth khol do
 switch bluetooth on
+
 [bluetooth_off]
 bluetooth ab nahi chahiye, off kar
 speaker disconnect karke bluetooth band kar do
+
 [hotspot_on]
 dost ko net chahiye mera hotspot chala de
 share my internet through hotspot
+
 [hotspot_off]
 hotspot ab band kr dijiye, data khatam ho raha
 kill the hotspot
 
 [open_app app=chrome]
 browser mein kaam hai, chrome open kar dena
+
 [open_app app=vs code]
 coding karni hai vs code khol
+
 [open_app app=whatsapp]
 whatsapp dekhna hai zara kholna
+
 [open_app app=audacity]
 fire up audacity
+
 [open_app app=calculator]
 hisaab karna hai calculator nikalo
+
 [open_app app=slack]
 slack ko chalu kariye
+
 [open_app app=davinci resolve]
 video edit karni hai to davinci resolve khol do
 
 [close_app app=chrome]
 chrome ko hatao yaar bahut memory le raha
+
 [close_app app=slack]
 slack ko band kar dijiye
+
 [close_app app=discord]
 discord se nikal jao, close kar do
+
 [close_app app=audacity]
 shut audacity
+
 [close_app app=spotify]
 spotify app ko poora band kar de
+
 [close_app app=steam]
 steam ki zaroorat nahi, close maar
 
 [close_app app=teams ; open_app app=slack]
 teams ko band karo uski jagah slack kholo
+
 [open_app app=chrome ; open_app app=notion]
 padhne baithna hai to chrome aur notion dono chala de
+
 [close_app app=zoom ; music_play]
 zoom band karke gaana baja do
 
 [close_all_except apps=vs code]
 vs code ko mat chhedna, baaki saari apps band
+
 [close_all_except apps=chrome, spotify]
 bas chrome aur spotify chalne do, bachi hui saari apps band kar
+
 [close_all_except apps=zoom]
 shut every app but zoom
+
 [close_all_except apps=word, chrome]
 word chrome ke bina baaki sab hata do
 
 [start_mode mode=padhai]
 chalo padhai wala mode shuru karte hain
+
 [start_mode mode=gaming]
 game khelna hai gaming mode laga de
+
 [start_mode mode=hostel]
 hostel pahunch gaya, hostel mode kar do
+
 [start_mode mode=cricket]
 cricket mode chala do bhai
+
 [start_mode mode=deep work]
 put me in deep work mode
 
 [find_file description=insurance ki pdf]
 insurance ki pdf pata nahi kahan gayi, dhundhna
+
 [find_file description=manali wali photos]
 manali wali photos nikal ke dikha
+
 [find_file description=signed contract]
 I need the signed contract, find it
+
 [find_file description=thesis ka last draft]
 thesis ka last draft khoj do
+
 [find_file description=compiler design ke notes]
 yaar compiler design ke notes kaha pade hai
 
 [resize_images files=certificates ki photos]
 certificates ki photos ka size ghata do upload nahi ho rahi
+
 [resize_images files=images size=300 kb]
 form ke liye images 300 kb ki kar do
+
 [resize_images files=pictures size=1280x720]
 shrink the pictures to 1280x720
+
 [convert_images files=logo format=webp]
 logo ko webp format mein change karna
+
 [convert_images files=scans format=jpg]
 turn the scans into jpg
+
 [zip_files files=assignment aur readme]
 assignment aur readme ko zip bana ke rakh
+
 [zip_files files=semester ke notes]
 semester ke notes ek zip file mein pack karo
+
 [resize_images files=images ; zip_files]
 images thodi halki krke unka zip pack taiyar kr de
+
 [resize_images files=screenshots size=40% ; zip_files]
 screenshots 40% kar do uske baad zip file bana dena
+
 [convert_images files=photos format=png ; zip_files]
 photos png karke unka zip bhejne layak bana do
 
 [clean_folder folder=downloads]
 downloads mein kitna kachra jama hai yaar, safai kar
+
 [clean_folder folder=desktop]
 desktop ka haal bura hai saaf kar dijiye
+
 [clean_folder folder=old projects]
 get rid of the junk in old projects
 
 [set_timer duration=12 min]
 chai chadhayi hai, 12 min mein bata dena timer se
+
 [set_timer duration=40 minutes]
 give me a 40 minutes countdown
+
 [set_timer duration=sawa ghante]
 sawa ghante ka timer chalu karna
 
 [set_reminder text=bhai ko airport se lene when=sham 5 baje]
 sham 5 baje bhai ko airport se lene ka yaad kara dena
+
 [set_reminder text=passport renew karna]
 passport renew karna hai, reminder daal do
+
 [set_reminder text=water the plants when=at 6 pm]
 nudge me at 6 pm to water the plants
+
 [set_reminder text=library ki book lautane when=kal dopahar 2 baje]
 library ki book lautane ka kal dopahar 2 baje reminder rakhna
 
 [music_play]
 sannata hai yaar kuch music laga
+
 [music_play what=shreya ghoshal]
 shreya ghoshal ka kuch laga do
+
 [music_play what=soft jazz]
 some soft jazz would be nice, play it
+
 [music_play what=nusrat ki qawwali]
 nusrat ki qawwali baja de
+
 [music_pause]
 gaana thodi der rok ke rakho
 chup karao is gaane ko, pause
 phone aaya hai music rok
+
 [music_next]
 isse accha koi aur gaana, skip maar
 agle track pe chalo
+
 [music_previous]
 abhi jo pehle baja tha wahi gaana wapas
 one song back please
@@ -231,8 +298,10 @@ take that back, undo it
 
 [wifi_off ; start_mode mode=padhai]
 padhai mode laga ke rakh, pehle wifi band kar
+
 [volume_set level=20 ; brightness_set level=30]
 volume 20 aur brightness 30 kar do
+
 [music_pause ; close_app app=chrome ; sleep]
 gaana roko chrome band karo phir pc sula do
 
@@ -247,6 +316,7 @@ badal do isko
 switch it on
 reminder set karna hai
 kam karo na yaar
+koi site khol na
 
 [none]
 abhi system ko band mat kar dena
@@ -267,3 +337,94 @@ you are funny
 kya spotify free hai
 ladki ne phone band kar diya
 desktop saaf mat karna abhi
+abhi wala clip rehne de, mat kar
+recording chalne de, rokna mat
+subnautica khelne layak hai kya
+mail ka jawab likh ke bhej de sir ko
+
+[music_play what=ranjha where=yt]
+yt pe jaake ranjha wala gaana bajao na
+
+[music_play what=levitating where=spotify]
+levitating suna de spotify se
+get spotify to play levitating
+
+[music_play what=samay raina ka show where=youtube]
+youtube pe samay raina ka show chalana, khaane ke saath dekhunga
+
+[music_play what=closer where=youtube]
+browser wale youtube pe closer bajade
+
+[music_play where=spotify]
+spotify pe jo mann kare wo baja de
+
+[open_app app=dota 2]
+aaja dota 2 kholte hain
+
+[open_app app=subnautica]
+subnautica chalu kar, bore ho gaya
+fire subnautica up
+
+[open_app app=batman arkham knight]
+aaj batman arkham knight khelunga, launch karde
+
+[open_mail]
+dekh zara koi naya mail to nahi, inbox kholna
+bring up my gmail
+email dekhni hai browser mein kholde
+
+[open_site site=quora]
+quora browser ke naye tab mein kholna
+
+[open_site site=nptel]
+take me to the nptel website
+
+[web_search query=neet cutoff]
+neet cutoff kya gaya, net pe search karna
+
+[web_search query=mechanical keyboard reviews where=google]
+google karke mechanical keyboard reviews dikha
+
+[record_start]
+ab se sab record hona chahiye, recording shuru
+begin a screen recording
+
+[record_stop]
+kaafi ho gaya, ab record karna rok do
+wrap up the recording
+
+[buffer_start]
+ranked khelne ja raha hu replay wala buffer on kariyo
+get the replay buffer going
+
+[buffer_stop]
+ab clips nahi chahiye, replay buffer off karde
+
+[clip_save]
+oh bhai kya headshot, isko clip karna
+yo clip that last play
+pakad liya usko, jaldi se clip bana
+
+[clip_save duration=25 sec]
+abhi ke 25 sec clip mein save karde
+
+[screenshot]
+is error ka screenshot lena
+snap a screenshot for me
+
+[lock_pc]
+bahar ja raha hu do minute, laptop ko lock laga
+put the pc on the lock screen
+
+[volume_unmute]
+awaaz kyu nahi aa rahi, unmute maar
+bring the sound back
+
+[open_app app=obs ; buffer_start]
+obs on karke usme replay buffer bhi start kariyo
+
+[open_app app=obs ; buffer_start ; open_app app=subnautica]
+pehle obs, phir replay buffer chalu, phir subnautica khol
+
+[record_stop ; close_app app=obs]
+recording roko aur obs se bahar nikal jao

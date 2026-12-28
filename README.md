@@ -6,6 +6,9 @@ Teaches a small language model to understand Hinglish PC commands, on your own g
 |---|---|
 | `yaar laptop off kar de, sone ja raha hu` | `shutdown` |
 | `ye images chhoti karke zip kar de` | `resize_images files=images ; zip_files` |
+| `yt pe kesariya laga` | `music_play what=kesariya where=yt` |
+| `obs khol ke replay buffer chalu kar` | `open_app app=obs ; buffer_start` |
+| `kya kill tha, clip kar le` | `clip_save` |
 | `pc band mat karna` | `none` |
 | `band karo` | `clarify` |
 
@@ -82,6 +85,9 @@ wrong answer to mark it, and see them all with `.\bolchaal mistakes`.
 **Make it sound like you:** export some WhatsApp chats without media, put the files in `personal\` and run
 `.\bolchaal style`. It counts the spellings, fillers and endings in your own messages, and saves only those
 counts in `personal\style.toml`. You can edit that list. The next `generate` uses it. Nothing leaves your PC.
+
+**From kardo:** kardo is a separate program that carries the commands out. Its corrections land in
+`personal\learned.txt`, and the next `generate` uses them. Sentences close to the exam are left out.
 
 **Detailed logs** are in `runs\logs\`, one file for each purpose: every training step, score, rewrite, pause,
 the PC's health and more. `.\bolchaal logs` lists them and `.\bolchaal logs training` reads one. All warnings

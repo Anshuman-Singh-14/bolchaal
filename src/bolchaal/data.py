@@ -16,10 +16,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 from bolchaal import logs, ollama
-from bolchaal.actions import ACTIONS, BY_NAME, Step, to_json
-from bolchaal.config import HELPER, SEEDS, Kind
+from bolchaal.actions import ACTIONS, BY_NAME, Step, parse_short, to_json, to_short
+from bolchaal.config import HELPER, ROOT, SEEDS, Kind
 from bolchaal.seeds import NearCopies, Seed, read, read_slots
 
+LEARNED = ROOT / "personal" / "learned.txt"  # written by kardo. Git ignores it
 SLOT = re.compile(r"\{([a-z_]+?)(\d?)\}")
 
 # Spellings people mix freely. A word can turn into any other word on its line.
@@ -112,6 +113,20 @@ PC = re.compile(
     r"\b(pc|laptop|computer|system|machine|windows|shut ?down|power|re(start|boot))", re.I
 )
 NAMED = {"shutdown": PC, "restart": PC, "start_mode": re.compile(r"\bmode\b", re.I)}
+NAMED |= {
+    name: re.compile(rf"\b({words})", re.I)
+    for name, words in {
+        "open_mail": "g?mail|e-?mail|inbox",
+        "record_start": "record",
+        "record_stop": "record",
+        "buffer_start": "buffer|replay",
+        "buffer_stop": "buffer|replay",
+        "clip_save": "clip",
+        "screenshot": "screen ?shot|ss\\b",
+        "lock_pc": "lock",
+        "volume_unmute": "unmute|mute|awaa?[zj]|sound",
+    }.items()
+}
 
 # The helper sometimes swaps opening and closing, so these words must fit the answer.
 CLOSING = re.compile(
@@ -120,11 +135,14 @@ CLOSING = re.compile(
     re.I,
 )
 NEVER_CLOSING = {"open_app", "start_mode", "music_play", "resize_images", "convert_images"}
+NEVER_CLOSING |= {"open_mail", "open_site", "web_search", "record_start", "buffer_start"}
+MUST_CLOSE = {"close_app", "record_stop", "buffer_stop"}
 NEVER_CLOSING |= {"zip_files", "set_timer", "wifi_on", "bluetooth_on", "hotspot_on"}
 ORDER = re.compile(r"\b(khol\w*|chala\w*|laga\w*|band|hata\w*|open|close|start)\b", re.I)
 
 # "Don't" and unclear commands would drown among the many others, so they are drawn more often.
-MORE = {"none, mat": 3.0, "none": 1.5, "clarify": 2.0}
+# Playing something has many forms: a song, a video, on YouTube, on Spotify.
+MORE = {"none, mat": 3.0, "none": 1.5, "clarify": 2.0, "music_play": 1.7, "clip_save": 1.5}
 
 
 @dataclass(frozen=True)
@@ -273,6 +291,11 @@ CHECK_EXAMPLES = {
     "system off mat karna": ["none"],
     "aaj mausam accha hai": ["none"],
     "band karo": ["clarify"],
+    "yt pe lofi laga de": ["music_play"],
+    "wo kill clip kar le": ["clip_save"],
+    "obs khol ke replay buffer laga": ["open_app", "buffer_start"],
+    "recording rok de": ["record_stop"],
+    "google pe ipl score dekh": ["web_search"],
 }
 CHECK = "\n".join(
     [
@@ -325,7 +348,7 @@ def looks_right(new: str, old: str, steps: list[Step]) -> bool:
             return False
         left = left.replace(value, " ", 1)
     names = {step["action"] for step in steps}
-    if "close_app" in names and not CLOSING.search(left):
+    if names & MUST_CLOSE and not CLOSING.search(left):
         return False
     if names <= NEVER_CLOSING and CLOSING.search(left) and not CLOSING.search(old):
         return False
@@ -525,6 +548,39 @@ def mix(
     return found
 
 
+def learned(kind: Kind) -> list[Seed]:
+    """Your corrections and usual commands from kardo. Never anything close to the exam."""
+    if kind.practice or not LEARNED.exists():
+        return []
+    blocked, found, answer = NearCopies(held_out()), [], None
+    for line in map(str.strip, LEARNED.read_text(encoding="utf-8").splitlines()):
+        if line.startswith("[") and line.endswith("]"):
+            try:
+                answer = to_short(parse_short(line[1:-1]))
+            except ValueError:
+                answer = None  # an action that this version doesn't know
+        elif line and answer and not line.startswith("#") and "{" not in line:
+            seed = Seed(line, answer)
+            if all(value in line for value in values(seed.steps)) and not blocked.has(line):
+                found.append(seed)
+    return list(dict.fromkeys(found))
+
+
+def with_learned(
+    examples: list[Example], mine: list[Seed], total: int, rng: random.Random, habits: dict | None
+) -> list[Example]:
+    """Each of your own sentences, in a few spellings. At most a tenth of all examples."""
+    seen, new = {example.text.lower() for example in examples}, []
+    blocked = NearCopies(held_out())
+    for copy in range(8):
+        for seed in mine:
+            text = respell(seed.text, seed.steps, rng, habits) if copy else seed.text
+            if text.lower() not in seen and len(new) < total // 10 and not blocked.has(text):
+                seen.add(text.lower())
+                new.append(Example(text, seed.steps, "yours"))
+    return examples + new
+
+
 def your_habits(kind: Kind) -> dict | None:
     from bolchaal import style  # style.py needs the spellings above
 
@@ -538,7 +594,8 @@ def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
         return load(path)
     sizes = config["data"]
     slots = read_slots(SEEDS / "slots.txt")
-    seeds = read(SEEDS / "train.txt")
+    mine = learned(kind)
+    seeds = list(dict.fromkeys([*read(SEEDS / "train.txt"), *mine]))
     to_rewrite = seeds
     if "seeds" in sizes:
         to_rewrite = random.Random(2).sample(seeds, sizes["seeds"])
@@ -550,6 +607,7 @@ def generate(kind: Kind, config: dict, progress, heat) -> list[Example]:
     rewritten = with_slots(jobs, done)
     rng, habits = random.Random(3), your_habits(kind)
     examples = mix(seeds, rewritten, slots, sizes["examples"], rng, "seed", habits=habits)
+    examples = with_learned(examples, mine, sizes["examples"], rng, habits)
     save(path, examples)
     progress.event("metric", name="training_examples", value=len(examples))
     ollama.unload()

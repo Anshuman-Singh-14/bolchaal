@@ -4,7 +4,7 @@
 chrome, whatsapp, vs code, spotify, discord, steam, telegram, notepad, word, excel, powerpoint
 firefox, edge, brave, vlc, zoom, teams, obs, photoshop, figma, calculator, paint, file explorer
 settings, valorant, minecraft, gta, postman, android studio, pycharm, notion, canva, youtube
-instagram, gmail, blender, task manager, cmd, epic games, netflix, premiere pro, github desktop
+instagram, blender, task manager, cmd, epic games, netflix, premiere pro, github desktop
 gimp, krita, inkscape, illustrator, after effects, lightroom, capcut, filmora, clip studio
 sublime text, intellij, eclipse, cursor, github, docker desktop, mysql workbench, matlab, arduino ide
 jupyter notebook, unity, unreal engine, godot, roblox studio, fusion 360, autocad, sketchup
@@ -165,3 +165,41 @@ bachpan ke gaane, 2000s bollywood, slow reverb songs, dj wale gaane, yoga music,
 # Everyday reasons that never change the command.
 [why]
 bahut kaam hai, thak gaya hu, der ho rahi hai, dost aaya hai, mehmaan aa gaye, ghar jaana hai, meeting hai abhi, exam aane wala hai, papa aa rahe hain, khaana khane ja raha hu, battery kam hai, library mein hu, call pe hu, roommate so raha hai, bus pakadni hai, presentation deni hai, mood kharab hai, chai pine ja raha hu, project banana hai, sir dard ho raha hai, train mein hu, assignment baki hai, viva hai kal, bahar nikal raha hu, time nahi hai, jaldi hai, ghar pe sab so gaye, kal subah uthna hai, lab mein hu, cafe mein baitha hu
+
+# Repeated names are drawn more often.
+[where]
+yt, yt, yt, youtube, youtube, spotify, spotify, spotify, youtube music, browser, chrome, soundcloud
+
+[video]
+mrbeast ki nayi video, carryminati ka roast, valorant montage, physics wallah ka lecture, cooking video, ipl highlights
+python tutorial, standup comedy, tanmay bhat ki video, gta 6 ka trailer, minecraft speedrun, podcast, workout video
+ashish chanchlani ki vines, cricket highlights, anime opening, movie trailer, dsa ka lecture, live news, drawing tutorial
+technical guruji ka review, chess ka video, football highlights, meditation video, guitar lesson, bb ki vines
+
+[song]
+tum hi ho, kesariya, excuses by ap dhillon, starboy, husn, lover by diljit, brown munde, gulabi sadi, apna bana le, heeriye
+tere vaaste, believer, faded by alan walker, tujhe kitna chahne lage, maan meri jaan, softly by karan aujla, o maahi, ilahi
+kabira, night changes, shape of you, die with a smile, millionaire, big dawgs, pasoori, agar tum saath ho, khairiyat, raabta
+let me love you, sapphire, aaj ki raat, bohemian rhapsody, numb, jhol, ishq by faheem abdullah, sahiba, still dre, 295
+
+[game]
+valorant, minecraft, gta 5, cs2, csgo, fortnite, apex, rocket league, roblox, fifa, ea fc, god of war, elden ring, bgmi
+forza horizon, red dead redemption 2, rdr2, cyberpunk, hollow knight, stardew valley, among us, fall guys, dota 2, lol
+league of legends, overwatch, call of duty, warzone, assassins creed, spiderman, witcher 3, hades, terraria, cuphead
+genshin, marvel rivals, pubg, far cry 5, need for speed, asphalt, chess, subway surfers, tekken 8, black myth wukong
+resident evil 4, sekiro, dark souls 3, palworld, human fall flat, watch dogs 2, hitman, delta force, the finals, satisfactory
+
+[site]
+github, chatgpt, amazon, flipkart, reddit, leetcode, instagram, linkedin, wikipedia, netflix, twitter, irctc, cricbuzz
+youtube, stackoverflow, google drive, google docs, college portal, geeksforgeeks, twitch, pinterest, canva, claude, gemini
+hotstar, whatsapp web, github.com, amazon.in, codeforces, kaggle, notion, swiggy, zomato, myntra, bookmyshow, makemytrip
+
+[query]
+ipl score, aaj ka mausam, python list kaise sort kare, best laptop under 60000, valorant patch notes, delhi se jaipur train
+cheap flights to goa, how to center a div, rtx 4060 price, nearest pizza place, momos ki recipe, dollar to rupee
+jee result date, new movies this week, elden ring boss guide, pointers in c, gate syllabus, binary search explained
+kal ki chhutti hai kya, iphone 17 price, india ka match kab hai, minecraft mein diamond kaha milta hai, resume format
+obs replay buffer settings, sasta gaming mouse, football scores, ohm's law, capital of peru, headphones under 2000
+
+[ago]
+30 sec, 15 sec, 1 min, 30 seconds, 10 sec, 2 min, 60 seconds, 20 sec, ek minute, 45 sec, aadha minute, 90 seconds

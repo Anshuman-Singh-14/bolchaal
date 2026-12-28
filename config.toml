@@ -8,7 +8,7 @@ save_every = 120        # seconds between checkpoints inside a round
 min_free_gb = 15        # refuse to start with less free disk space
 
 [data]
-examples = 10000        # size of the first training set
+examples = 12000        # size of the first training set
 fills_per_seed = 1      # how many filled-in versions of each seed the helper rewrites
 rewrites = 5            # rewrites asked for each time
 extra_per_round = 800   # new examples for the weak types before each later round
