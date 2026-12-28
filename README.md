@@ -86,7 +86,7 @@ wrong answer to mark it, and see them all with `.\bolchaal mistakes`.
 `.\bolchaal style`. It counts the spellings, fillers and endings in your own messages, and saves only those
 counts in `personal\style.toml`. You can edit that list. The next `generate` uses it. Nothing leaves your PC.
 
-**From kardo:** kardo is a separate program that carries the commands out. Its corrections land in
+**From kardo:** [kardo](https://github.com/Anshuman-Singh-14/kardo) carries the commands out. Its corrections land in
 `personal\learned.txt`, and the next `generate` uses them. Sentences close to the exam are left out.
 
 **Detailed logs** are in `runs\logs\`, one file for each purpose: every training step, score, rewrite, pause,
